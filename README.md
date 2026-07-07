@@ -1,6 +1,6 @@
-# Precios Minoristas en Supermercados — ICM-UADE
+# Precios Minoristas en Supermercados — ICR
 
-Construcción del **Índice de Canasta Mensual UADE (ICM-UADE)** a partir de los datos públicos del [SEPA](https://datos.produccion.gob.ar/dataset/sepa-precios) (Sistema Electrónico de Publicidad de Precios Argentinos). El pipeline selecciona automáticamente los productos con mayor cobertura geográfica y temporal, calcula el costo mensual de hasta **6 canastas simultáneas** por sucursal y provincia, y las compara con el IPC INDEC.
+Construcción del **Índice de Consumo Representativo (ICR)** a partir de los datos públicos del [SEPA](https://datos.produccion.gob.ar/dataset/sepa-precios) (Sistema Electrónico de Publicidad de Precios Argentinos). El pipeline selecciona automáticamente los productos con mayor cobertura geográfica y temporal, calcula el costo mensual de hasta **6 canastas simultáneas** por sucursal y provincia, y las compara con el IPC INDEC.
 
 ---
 
@@ -17,10 +17,12 @@ El proyecto responde dos preguntas:
 
 ## Notebooks
 
-| Notebook | Descripción | Abrir en Colab |
+| Notebook | Descripción | Abrir |
 |----------|-------------|----------------|
 | `01_exploracion_productos` | Construye la canasta representativa. Detecta automáticamente el último mes disponible en los ZIPs del SEPA y genera `canasta_representativa_YYYY-MM.xlsx` con **cuatro hojas**, incluyendo la hoja `Selección` con **6 columnas de cantidad** para definir hasta 6 canastas distintas. | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/01_exploracion_productos.ipynb) |
-| `02_evolucion_canasta_representativa` | Analiza la evolución del ICM-UADE para **hasta 6 canastas simultáneas**. Lee las columnas `cantidad_01`..`cantidad_06` de la hoja `Selección`, calcula el costo por sucursal y provincia para cada canasta activa, compara con el IPC INDEC, y genera gráficos, mapas y rankings independientes por canasta. | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/02_evolucion_canasta_representativa.ipynb) |
+| `02_evolucion_canasta_representativa` | Analiza la evolución del ICR para **hasta 6 canastas simultáneas**. Lee las columnas `cantidad_01`..`cantidad_06` de la hoja `Selección`, calcula el costo por sucursal y provincia para cada canasta activa, compara con el IPC INDEC, y genera gráficos, mapas y rankings independientes por canasta. | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/02_evolucion_canasta_representativa.ipynb) |
+| `03_consolidacion_ultimo_mes` | Convierte el SEPA **diario** al formato **semestral wide** para analizar el mes en curso sin esperar la consolidación oficial. Subís `ultimo_mes.zip` al entorno de Colab y te devuelve los dos `.csv.gz` para descargar. Ver [sección detallada](#adelantar-el-mes-en-curso--03_consolidacion_ultimo_mes). | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/03_consolidacion_ultimo_mes.ipynb) |
+| `04_precios_seleccion` | Exporta un **Excel** con los precios diarios del último mes para todos los supermercados a menos de X km de un punto: una hoja por sucursal (productos × días) + una hoja general (producto × super, precio promedio). Ver [sección detallada](#precios-por-selección-geográfica--04_precios_seleccion). | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/04_precios_seleccion.ipynb) |
 
 > **¿Ves una versión vieja en Colab?** El badge siempre apunta a la última versión en GitHub, pero Colab puede mostrar una copia cacheada de tu Drive. Para forzar la actualización: eliminá el notebook de `Mi unidad/Colab Notebooks/` en Google Drive y volvé a hacer clic en el badge.
 
@@ -292,6 +294,146 @@ Los datos de **2025B en adelante ya vienen en pesos** (factor = 1). Los notebook
 
 ---
 
+## Adelantar el mes en curso — `03_consolidacion_ultimo_mes`
+
+El SEPA publica el archivo **semestral consolidado** de cada mes recién **una semana después** de que cierra. Pero también publica los datos **diarios** el mismo día. El `03_consolidacion_ultimo_mes` convierte el SEPA **diario** al formato **semestral wide** que consumen los notebooks 01 y 02, para poder analizar el mes en curso **sin esperar** la consolidación oficial.
+
+> ⚠️ **Recomendado: correrlo LOCAL, no en Colab.** El `ultimo_mes.zip` pesa ~7 GB y subirlo al entorno de Colab suele fallar (la transferencia del navegador se corta). Usá la versión local `notebooks/03_consolidacion_ultimo_mes.py` (ver [**Correrlo localmente**](#correrlo-localmente-recomendado-para-el-zip-de-7-gb) más abajo). La variante Colab (`.ipynb`) queda solo por si algún día el zip es chico.
+
+### Flujo en Colab (solo si el zip es chico)
+
+1. Abrir el notebook con el badge **Abrir en Colab**.
+2. Subir `ultimo_mes.zip` al entorno: panel **Archivos** (📁) → arrastrar el `.zip` a `/content/`.
+   > Pesa ~7 GB: la subida tarda. No cerrar la pestaña mientras sube.
+3. *Entorno de ejecución → Ejecutar todo*.
+4. Al terminar, el notebook **descarga automáticamente** los dos archivos:
+   - `MMAAAA_pais_parte1COMPLETO.csv.gz` (días 01–15)
+   - `MMAAAA_pais_parte2COMPLETO.csv.gz` (días 16–último)
+5. Subir esos `.csv.gz` al `2026A.zip` en Drive (`carga/`) y correr los notebooks 01 y 02.
+
+Se puede correr **cualquier día del mes**: con 23 días disponibles arma parte1 (15 días) + parte2 (días 16–23); el día 30 toma el mes completo; el 1° de julio se sube el `ultimo_mes.zip` de julio y arranca el mes nuevo.
+
+### Qué hace
+
+| | |
+|---|---|
+| **Entrada** | `ultimo_mes.zip` con carpetas diarias `YYYY-MM-DD/`, cada una con un `.zip` por comercio (`comercio.csv`, `sucursales.csv`, `productos.csv`, separador `\|`, precio en **pesos**). |
+| **Salida** | `MMAAAA_pais_parte1COMPLETO.csv.gz` (días 01–15) y `MMAAAA_pais_parte2COMPLETO.csv.gz` (días 16–último), formato **idéntico al oficial** (coma, columnas `precio_YYYYMMDD`, precio en **pesos**, faltantes `NA`). |
+
+### Detalles técnicos resueltos
+
+- **Unidades**: el diario y el semestral oficial 2026 están **ambos en pesos** → se exporta tal cual (sin multiplicar). Verificado: mediana oficial mayo ~$4.400.
+- **`id_sucursal`**: el diario lo rellena con ceros (`004`), el maestro usa `4` → se quitan los ceros para que el join geográfico matchee (cobertura ~99–100% verificada).
+- **Cobertura de comercios**: todos los datos son **minoristas** (no hay mayoristas en ninguna fuente). Los archivos oficiales del SEPA incluyen algunos comercios adicionales (ids 2000/3001…) que la fuente diaria no trae; son **irrelevantes para la canasta** (afectan ~−0,01% el costo, verificado).
+- **RAM**: pivota **por comercio**, así el pico de memoria queda acotado (~2–3 GB) y entra holgado en Colab aunque el dataset crudo del mes ronde decenas de GB.
+
+### Correrlo localmente (recomendado para el zip de ~7 GB)
+
+La subida de un `ultimo_mes.zip` de ~7 GB al entorno de Colab suele fallar (la transferencia del navegador no es resumible y se corta). En ese caso conviene correr la versión local `notebooks/03_consolidacion_ultimo_mes.py`, que hace **exactamente lo mismo** sin subir nada — procesa el `.zip` directo desde el disco — y además **empaqueta** los `.csv.gz` dentro de un `2026A.zip` actualizado, listo para subir a Drive.
+
+**Requisitos**: Python 3 con `pandas` y `numpy` (si faltan: `pip install pandas numpy`).
+
+**Paso 1 — configurar las rutas.** Abrir `notebooks/03_consolidacion_ultimo_mes.py` y editar la sección `CONFIGURACIÓN`:
+
+```python
+# Zip diario descargado del Ministerio (carpetas YYYY-MM-DD adentro)
+ZIP_DIARIO = Path(r"C:\...\sepa_diario_minoristas\ultimo_mes.zip")
+
+# Zip semestral existente a actualizar (debe llamarse YYYYA.zip / YYYYB.zip).
+# El mes generado se inserta acá conservando los demás meses.
+# Poner None si solo querés los .csv.gz sueltos.
+SEMESTRE_ZIP_IN = Path(r"C:\...\carga\2026A.zip")
+
+# Carpeta donde se escriben los .csv.gz y el zip semestral actualizado
+OUTPUT_DIR = Path(r"C:\...\salida_consolidada")
+
+MES_FORZADO = None   # None = último mes del zip; o forzar 'YYYY-MM'
+```
+
+**Paso 2 — abrir PowerShell en la carpeta del repositorio.**
+
+1. En el **Explorador de Windows** (📁) navegá hasta la carpeta del repo:
+   ```
+   C:\Users\<usuario>\...\precios_minoristas_supermercados
+   ```
+2. Hacé clic en la **barra de direcciones** de arriba (la ruta se pone editable), borrala, escribí **`powershell`** y apretá **Enter**.
+3. Se abre PowerShell **ya parado en esa carpeta**. El prompt termina con la ruta del repo:
+   ```
+   PS C:\Users\<usuario>\...\precios_minoristas_supermercados>
+   ```
+   > Que aparezca esa ruta al final es la señal de que estás en el lugar correcto. (No copies la línea `PS ...>` como comando: es solo el prompt.)
+
+**Paso 3 — ejecutar.** Escribí (o pegá con clic derecho) este comando y apretá **Enter**:
+
+```powershell
+python notebooks/03_consolidacion_ultimo_mes.py
+```
+
+> Si `python` no se reconoce, probá con `py notebooks/03_consolidacion_ultimo_mes.py`.
+
+**Qué vas a ver mientras corre.** Primero imprime el mes detectado y la lista de comercios (suelen ser ~20 — más que los presentes en un solo día, porque escanea los 23 días):
+
+```
+Mes detectado: 2026-06  |  23 días: 2026-06-01 … 2026-06-23
+Comercios a procesar: 20 -> ['2', '3', '4', ...]
+  [1/20] comercio 2: 960,027 filas (94.0s)
+  [2/20] comercio 3: 9,195 filas (1.5s)
+  ...
+```
+
+- El **primer comercio (2 = La Anónima) tarda ~90 s antes de imprimir su línea `[1/20]`**: parece colgado pero está trabajando, esperá.
+- Después baja comercio por comercio. Los grandes (Carrefour=10, DIA=15) son los más lentos.
+- **Total ~25–45 min.** No cierres la ventana; podés minimizarla y seguir usando la compu.
+- Cuando llega a **`Listo en … min.`**, terminó.
+
+> Si pegaste sin querer la línea del prompt (`PS C:\...>`) y salió un error tipo *"No se encuentra ningún proceso"*, es inofensivo: solo volvé a correr el comando del Paso 2.
+
+**Paso 4 — resultado.** En `OUTPUT_DIR` quedan:
+- `MMAAAA_pais_parte1COMPLETO.csv.gz` (días 01–15) y `parte2` (16–último)
+- `2026A.zip` actualizado (mes nuevo insertado, meses previos conservados)
+
+Subir ese `2026A.zip` a `carga/` en Drive (reemplaza el viejo) y correr los notebooks 01 y 02.
+
+> **Mes nuevo (julio, etc.)**: reemplazás el `ultimo_mes.zip` por el del mes nuevo y volvés a ejecutar. El mes se autodetecta.
+
+---
+
+## Precios por selección geográfica — `04_precios_seleccion`
+
+Exporta un **Excel con los precios diarios del último mes** para todos los supermercados ubicados a menos de una distancia dada de un **punto** (lat/lon). Útil para análisis local (una ciudad, una zona).
+
+### Flujo en Colab
+
+1. Abrir con el badge **Abrir en Colab**.
+2. En la celda de **CONFIGURACIÓN** ajustar el punto y el radio:
+   ```python
+   PUNTO_LAT   = -37.115479
+   PUNTO_LON   = -56.886020
+   DIST_MAX_KM = 20.0
+   ```
+3. *Entorno de ejecución → Ejecutar todo*. Al terminar descarga `precios_seleccion_YYYY-MM.xlsx`.
+
+### Qué contiene el Excel
+
+| Hoja | Contenido |
+|------|-----------|
+| `Sucursales` | Índice de los locales seleccionados: cadena, sucursal, tipo, localidad, lat/lon, distancia (km) y nº de productos. |
+| `analisis_comparativo` | Por **rubro**, costo de la **canasta comparable** en cada cadena (solo EANs presentes en **todas** las cadenas), cadena más barata, promedio, **ahorro %** y **brecha %**. Fila `TOTAL` con la canasta de todos los rubros. Responde *qué supermercado es más barato en cada rubro*. |
+| `resumen_general` | Ranking de cadenas por canasta total comparable: en cuántos rubros es la más barata, % vs promedio. |
+| `comparativo_sucursal` | El mismo set comparable visto **por sucursal**: precio promedio por producto, cobertura, distancia y ranking dentro del rubro. |
+| **una por sucursal** | Todos los productos del local (EAN, descripción, marca, rubro) y el **precio para cada día** del mes. |
+| `General` | Todos los productos únicos × supermercado con el **precio promedio del mes**; celda **vacía** si ese super no tiene el producto. Incluye `promedio_general`. |
+
+- Detecta automáticamente el **último mes disponible** (con los días que tenga, sea completo o en curso).
+- Distancia por **haversine** (línea recta). Factor centavos→pesos autodetectado sobre la mediana global del mes (robusto). Precios ≤ 0 se tratan como sin dato.
+- `MAX_SUCURSALES` limita el nº de hojas como salvaguarda en zonas muy densas.
+- `EXCLUIR_COMERCIOS` (default `['3','19']`) saca de **todo** el Excel a esos comercios (estaciones de servicio).
+- **Comparabilidad** (`analisis_comparativo`): el costo por rubro de cada cadena = suma de precios de los EANs presentes en **todas** las cadenas (canasta idéntica → ranking justo). El precio de un EAN por cadena promedia sus sucursales dentro del radio. `MIN_CADENAS_COMPARABLE=0` = todas las cadenas (un entero N lo relaja a "presente en ≥ N", mínimo 2).
+
+> Requiere en `carga/` (Drive) los ZIPs SEPA. Los maestros (sucursales y productos) se descargan solos desde GitHub.
+
+---
+
 ## Estructura del repositorio
 
 ```
@@ -299,8 +441,12 @@ precios_minoristas_supermercados/
 ├── README.md
 ├── notebooks/
 │   ├── 01_exploracion_productos.ipynb            # Notebook 1 — canasta representativa
-│   ├── 02_evolucion_canasta_representativa.ipynb # Notebook 2 — análisis ICM-UADE multi-canasta
-│   └── gen_nb02.py                               # Script fuente que genera el Notebook 2
+│   ├── 02_evolucion_canasta_representativa.ipynb # Notebook 2 — análisis ICR multi-canasta
+│   ├── 03_consolidacion_ultimo_mes.ipynb         # Notebook 3 — SEPA diario → semestral (Colab, mes en curso)
+│   ├── 03_consolidacion_ultimo_mes.py            # Script 3 — misma lógica para correr local
+│   ├── 04_precios_seleccion.ipynb                # Notebook 4 — precios diarios por sucursal cercana a un punto
+│   ├── gen_nb02.py                               # Script fuente que genera el Notebook 2
+│   └── gen_nb04.py                               # Script fuente que genera el Notebook 4
 ├── data/                                # Maestros de referencia (se descargan automáticamente)
 │   ├── Maestro de Productos Interno.xlsx    # ~176K productos con rubro/categoría/subcategoría
 │   ├── maestro_sucursales_completo.xlsx     # 3.611 sucursales con cadena, provincia, región
@@ -369,7 +515,7 @@ El Notebook 02 usa dos estrategias para manejar la complejidad de múltiples can
 | RAM en pico (df_suc_enr) | ~7 GB |
 | RAM después de liberar df_suc_enr | ~600 MB |
 
-### Notebook 02 — 6 canastas ICM-UADE (abril 2026)
+### Notebook 02 — 6 canastas ICR (abril 2026)
 
 | Métrica | Valor |
 |---------|-------|

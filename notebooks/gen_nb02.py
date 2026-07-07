@@ -1,13 +1,17 @@
 """Script to generate 02_evolucion_canasta_representativa.ipynb — Multi-canasta version"""
-import json, os
+import json, os, hashlib
+
+def _cell_id(prefix, src):
+    # id determinista (md5 del contenido) — evita 'drift' espurio al regenerar
+    return prefix + hashlib.md5(src.encode('utf-8')).hexdigest()[:6]
 
 def cell_md(src):
     lines = src.split('\n')
     source = [l + '\n' for l in lines[:-1]] + ([lines[-1]] if lines[-1] else [])
-    return {'cell_type':'markdown','id':f'md{abs(hash(src))%65536:04x}','metadata':{},'source':source}
+    return {'cell_type':'markdown','id':_cell_id('md', src),'metadata':{},'source':source}
 
 def cell_code(src):
-    return {'cell_type':'code','execution_count':None,'id':f'c{abs(hash(src))%65536:04x}','metadata':{},'outputs':[],'source':[src]}
+    return {'cell_type':'code','execution_count':None,'id':_cell_id('c', src),'metadata':{},'outputs':[],'source':[src]}
 
 cells = []
 
@@ -391,6 +395,28 @@ PAT_FECHA = re.compile(r'^precio_(\\d{8})$')
 print(f'Procesando: {NOMBRE_MES_TITLE}  ({zip_actual.name})')
 print(f'Archivos: {archivos_mes}\\n')
 
+# ── Detección de MES PARCIAL (menos días cargados que los del calendario) ─────
+# El último mes en curso (ej. junio al día 23) tiene menos días que el mes
+# completo. Su NIVEL es un snapshot válido, pero su VARIACIÓN mensual queda
+# subestimada al compararse contra meses completos. Se marca para no confundir.
+import calendar as _cal
+_dias_cargados = set()
+with zipfile.ZipFile(zip_actual) as _zfh:
+    for _arch in archivos_mes:
+        with _zfh.open(_arch) as _s:
+            _hdr0 = gzip.open(_s, 'rt', encoding='utf-8', errors='replace').readline()
+        for _c in _hdr0.strip().split(','):
+            _mm = PAT_FECHA.match(_c)
+            if _mm: _dias_cargados.add(_mm.group(1))
+DIAS_CARGADOS  = len(_dias_cargados)
+DIAS_MES       = _cal.monthrange(ANIO_ACTUAL, MES_NUM_ACTUAL)[1]
+MES_PARCIAL    = 0 < DIAS_CARGADOS < DIAS_MES
+SUFIJO_PARCIAL = f' (parcial: {DIAS_CARGADOS}/{DIAS_MES} días)' if MES_PARCIAL else ''
+if MES_PARCIAL:
+    print(f'⚠️  {NOMBRE_MES_TITLE} es un MES PARCIAL: {DIAS_CARGADOS}/{DIAS_MES} días cargados.')
+    print(f'    El NIVEL es un snapshot al día {DIAS_CARGADOS}; la VARIACIÓN mensual está SUBESTIMADA')
+    print(f'    (se compara contra meses completos). Re-correr al cierre del mes para el dato definitivo.\\n')
+
 acumulador = []
 for archivo in sorted(archivos_mes):
     nombre = Path(archivo).name
@@ -594,60 +620,96 @@ print(f'\\nProvincias con datos (primera canasta): {len(serie_prov_dict[CANASTAS
 # ── CELL 9 — HISTORICAL SERIES (one raw cache, per-canasta aggregation) ───────
 cells.append(cell_code("""\
 # ============================================================
-# CELDA 9 — Serie histórica (1 cache unión EANs + serie por canasta)
+# CELDA 9 — Serie histórica (cache de meses cerrados + mes en curso fresco)
 # ============================================================
-# Cache keyed by union of all active EANs (not quantities)
-# so adding/removing EANs invalidates, but changing quantities reuses cache.
+# Cache identificado por la unión de EANs activos (cambiar cantidades reusa;
+# agregar/quitar EANs invalida). IMPORTANTE: el cache guarda SOLO meses
+# CERRADOS. El último mes disponible (en curso, crece día a día) se RELEE
+# SIEMPRE fresco, así sus promedios usan los días efectivamente cargados.
 _cache_key  = hashlib.md5('|'.join(sorted(CANASTA_EANS_NORM)).encode()).hexdigest()[:8]
 _cache_path = CACHE_DIR / f'hist_union_{_cache_key}.parquet'
 
-if USE_CACHE and _cache_path.exists():
-    print(f'Cargando cache unión: {_cache_path.name}')
-    df_hist_raw = pd.read_parquet(_cache_path)
-else:
-    _sems = detectar_semestres()
-    _registros = []
-    for _zip_path, _anio, _sem in _sems:
-        _meses = archivos_por_mes(_zip_path)
-        for (_anio_m, _mes_m), _archs in sorted(_meses.items()):
-            _lbl = f'{_anio_m}-{_mes_m:02d}'
-            if _lbl < MES_INICIO_HISTORICO: continue
-            _all_rows = []
-            for _archivo in sorted(_archs):
-                _tmp_p = TMP_DIR / Path(_archivo).name
-                with zipfile.ZipFile(_zip_path) as _zf:
-                    with _zf.open(_archivo) as _s, open(_tmp_p,'wb') as _d:
-                        shutil.copyfileobj(_s, _d, length=4*1024*1024)
-                with gzip.open(_tmp_p,'rt',encoding='utf-8',errors='replace') as _g:
-                    for _chunk in pd.read_csv(_g, dtype=str, chunksize=300_000, low_memory=False):
-                        _chunk['ean_norm'] = _chunk['id_producto'].apply(normalizar_ean)
-                        _chunk = _chunk[_chunk['ean_norm'].isin(CANASTA_EANS_NORM)].copy()
-                        if len(_chunk) == 0: continue
-                        _cols_p = [c for c in _chunk.columns if re.match(r'^precio_\\d{8}$', c)]
-                        if not _cols_p: continue
-                        _sub = _chunk[['ean_norm']+_cols_p].copy()
-                        for _cp in _cols_p:
-                            _sub[_cp] = pd.to_numeric(_sub[_cp].replace('NA',np.nan), errors='coerce')
-                        _mlt = _sub.melt(id_vars='ean_norm', value_vars=_cols_p,
-                                         var_name='_c', value_name='precio')
-                        _mlt = _mlt[_mlt['precio'].notna() & (_mlt['precio']>0)]
-                        _all_rows.append(_mlt[['ean_norm','precio']])
-                _tmp_p.unlink(missing_ok=True)
-            if not _all_rows: continue
-            _df_m = pd.concat(_all_rows, ignore_index=True)
-            _fac = 100 if _df_m['precio'].median() > 10_000 else 1
-            if _fac == 100: _df_m['precio'] /= 100
-            _agg = _df_m.groupby('ean_norm')['precio'].median().reset_index(name='precio_mediano')
-            _agg['anio_mes'] = _lbl
-            _registros.append(_agg)
-            print(f'  {_lbl}: {_agg["ean_norm"].nunique()} EANs | factor={_fac}')
-            del _df_m, _agg, _all_rows; gc.collect()
+# Mapa de meses disponibles -> (zip, archivos del mes)
+_mapa_mes = {}
+for _zip_path, _anio, _sem in detectar_semestres():
+    for (_anio_m, _mes_m), _archs in archivos_por_mes(_zip_path).items():
+        _lbl = f'{_anio_m}-{_mes_m:02d}'
+        if _lbl >= MES_INICIO_HISTORICO:
+            _mapa_mes[_lbl] = (_zip_path, _archs)
+_meses_disp = sorted(_mapa_mes)
+if not _meses_disp:
+    raise RuntimeError(f'No hay meses disponibles >= {MES_INICIO_HISTORICO}')
+_mes_actual = _meses_disp[-1]   # mes en curso -> NUNCA se cachea
 
-    df_hist_raw = pd.concat(_registros, ignore_index=True) if _registros else pd.DataFrame(
-        columns=['ean_norm','precio_mediano','anio_mes'])
-    if USE_CACHE and len(df_hist_raw) > 0:
-        df_hist_raw.to_parquet(_cache_path, compression='snappy', index=False)
-        print(f'Cache guardado: {_cache_path}')
+def _leer_mes_hist(_lbl):
+    # Lee los archivos del mes _lbl, filtra a los EANs de las canastas y
+    # devuelve [ean_norm, precio_mediano, anio_mes] (mediana sobre todos los
+    # días cargados de ese mes). Devuelve None si no hay datos.
+    _zip_path, _archs = _mapa_mes[_lbl]
+    _all_rows = []
+    for _archivo in sorted(_archs):
+        _tmp_p = TMP_DIR / Path(_archivo).name
+        with zipfile.ZipFile(_zip_path) as _zf:
+            with _zf.open(_archivo) as _s, open(_tmp_p,'wb') as _d:
+                shutil.copyfileobj(_s, _d, length=4*1024*1024)
+        with gzip.open(_tmp_p,'rt',encoding='utf-8',errors='replace') as _g:
+            for _chunk in pd.read_csv(_g, dtype=str, chunksize=300_000, low_memory=False):
+                _chunk['ean_norm'] = _chunk['id_producto'].apply(normalizar_ean)
+                _chunk = _chunk[_chunk['ean_norm'].isin(CANASTA_EANS_NORM)].copy()
+                if len(_chunk) == 0: continue
+                _cols_p = [c for c in _chunk.columns if re.match(r'^precio_\\d{8}$', c)]
+                if not _cols_p: continue
+                _sub = _chunk[['ean_norm']+_cols_p].copy()
+                for _cp in _cols_p:
+                    _sub[_cp] = pd.to_numeric(_sub[_cp].replace('NA',np.nan), errors='coerce')
+                _mlt = _sub.melt(id_vars='ean_norm', value_vars=_cols_p,
+                                 var_name='_c', value_name='precio')
+                _mlt = _mlt[_mlt['precio'].notna() & (_mlt['precio']>0)]
+                _all_rows.append(_mlt[['ean_norm','precio']])
+        _tmp_p.unlink(missing_ok=True)
+    if not _all_rows:
+        return None
+    _df_m = pd.concat(_all_rows, ignore_index=True)
+    _fac = 100 if _df_m['precio'].median() > 10_000 else 1
+    if _fac == 100: _df_m['precio'] /= 100
+    _agg = _df_m.groupby('ean_norm')['precio'].median().reset_index(name='precio_mediano')
+    _agg['anio_mes'] = _lbl
+    del _df_m, _all_rows; gc.collect()
+    return _agg
+
+# ── 1) Meses CERRADOS (todos menos el último): usar/actualizar cache ──────────
+if USE_CACHE and _cache_path.exists():
+    df_cache = pd.read_parquet(_cache_path)
+    df_cache = df_cache[df_cache['anio_mes'] < _mes_actual].copy()
+else:
+    df_cache = pd.DataFrame(columns=['ean_norm','precio_mediano','anio_mes'])
+
+_meses_en_cache = set(df_cache['anio_mes'].unique())
+_faltantes = [m for m in _meses_disp if m < _mes_actual and m not in _meses_en_cache]
+_nuevos = []
+for _lbl in _faltantes:
+    _agg = _leer_mes_hist(_lbl)
+    if _agg is not None:
+        _nuevos.append(_agg)
+        print(f'  {_lbl}: {_agg["ean_norm"].nunique()} EANs (agregado al cache)')
+if _nuevos:
+    df_cache = pd.concat([df_cache] + _nuevos, ignore_index=True)
+    if USE_CACHE:
+        df_cache.to_parquet(_cache_path, compression='snappy', index=False)
+        print(f'Cache actualizado: {_cache_path.name} ({df_cache["anio_mes"].nunique()} meses cerrados)')
+elif USE_CACHE and _cache_path.exists():
+    print(f'Cache al día: {_cache_path.name} ({len(_meses_en_cache)} meses cerrados)')
+
+# ── 2) Mes en curso: SIEMPRE fresco (usa los días cargados a la fecha) ────────
+_actual = _leer_mes_hist(_mes_actual)
+if _actual is not None:
+    print(f'  {_mes_actual}: {_actual["ean_norm"].nunique()} EANs (mes en curso — recalculado fresco)')
+
+df_hist_raw = (pd.concat([df_cache] + ([_actual] if _actual is not None else []),
+                         ignore_index=True)
+               if (len(df_cache) > 0 or _actual is not None)
+               else pd.DataFrame(columns=['ean_norm','precio_mediano','anio_mes']))
+df_hist_raw = df_hist_raw.sort_values('anio_mes').reset_index(drop=True)
 
 # ── Agregar por canasta ──────────────────────────────────────────────────────
 serie_nac_dict = {}   # col_id -> serie_nacional_valida
@@ -816,7 +878,7 @@ else:
                  color=CANASTA_COLORS[_col_id], linewidth=2.5,
                  linestyle=CANASTA_LINESTYLES[_col_id],
                  marker=CANASTA_MARKERS[_col_id], markersize=5,
-                 label=f'ICM-UADE {_name}')
+                 label=f'ICR {_name}')
         _ult = _dg.iloc[-1]
         ax1.annotate(f"{_ult['idx_canasta_base']:.0f}",
                      xy=(_ult['fecha'], _ult['idx_canasta_base']),
@@ -847,6 +909,9 @@ else:
     ax1.xaxis.set_major_locator(mdates.MonthLocator(interval=1))
     ax1.xaxis.set_major_formatter(mticker.FuncFormatter(_fmt_mes_es))
     plt.setp(ax1.xaxis.get_majorticklabels(), rotation=45, ha='right')
+    if MES_PARCIAL:
+        ax1.set_title(f'Último mes ({NOMBRE_MES_TITLE}) PARCIAL — {DIAS_CARGADOS}/{DIAS_MES} días · última variación preliminar',
+                      fontsize=10, color='#C00000', style='italic', pad=8)
     plt.tight_layout()
     out1 = OUTPUT_DIR / f'indices_canasta_vs_ipc_{MES}.png'
     plt.savefig(out1, dpi=600, bbox_inches='tight', facecolor='white')
@@ -856,7 +921,7 @@ else:
     # ── GRAFICO 2: Variaciones mensuales (solo barras verticales) ───────────────
     # Canastas activas + IPC General + IPC Alimentos como barras agrupadas
     _series_bar = (
-        [(CANASTA_COLORS[c], f'ICM-UADE {CANASTA_NAMES[c]}',
+        [(CANASTA_COLORS[c], f'ICR {CANASTA_NAMES[c]}',
           df_g_dict[c]['variacion_mensual_%']) for c in _activas_con_datos] +
         [(COLOR_IPC_GEN, 'IPC INDEC - Nivel general', _dg0['ipc_general_var_%']),
          (COLOR_IPC_ALI, 'IPC INDEC - Alimentos y bebidas', _dg0['ipc_alimentos_var_%'])]
@@ -886,6 +951,9 @@ else:
     ax2.spines['left'].set_color('#cccccc')
     _vmax_l2 = [s.dropna().max() for _,_,s in _series_bar if s.notna().any()]
     if _vmax_l2: ax2.set_ylim(top=max(_vmax_l2) * 1.35)
+    if MES_PARCIAL:
+        ax2.set_title(f'Último mes ({NOMBRE_MES_TITLE}) PARCIAL — {DIAS_CARGADOS}/{DIAS_MES} días · variación preliminar (subestimada)',
+                      fontsize=10, color='#C00000', style='italic', pad=8)
     plt.tight_layout()
     out2 = OUTPUT_DIR / f'variaciones_canasta_vs_ipc_{MES}.png'
     plt.savefig(out2, dpi=600, bbox_inches='tight', facecolor='white')
@@ -929,8 +997,8 @@ else:
     for sp in ['top', 'right', 'left']: ax3.spines[sp].set_visible(False)
     ax3.spines['bottom'].set_color('#cccccc')
     # Nota al pie con el mes
-    fig3.text(0.98, 0.01, f'{NOMBRE_MES_TITLE}',
-              ha='right', va='bottom', fontsize=9, color='#999')
+    fig3.text(0.98, 0.01, f'{NOMBRE_MES_TITLE}{SUFIJO_PARCIAL}',
+              ha='right', va='bottom', fontsize=9, color=('#C00000' if MES_PARCIAL else '#999'))
     plt.tight_layout()
     out3 = OUTPUT_DIR / f'ranking_canastas_{MES}.png'
     plt.savefig(out3, dpi=600, bbox_inches='tight', facecolor='white')
@@ -1296,7 +1364,7 @@ for _col_id in CANASTAS_ACTIVAS:
     if _vmin == _vmax: _vmin, _vmax = _cgf['canasta_total'].min(), _cgf['canasta_total'].max()
     _cm = LinearColormap(
         colors=['#1a9850','#66bd63','#a6d96a','#fee08b','#fdae61','#f46d43','#d73027'],
-        vmin=_vmin, vmax=_vmax, caption=f'ICM-UADE {_name} — {NOMBRE_MES_TITLE} (ARS)')
+        vmin=_vmin, vmax=_vmax, caption=f'ICR {_name} — {NOMBRE_MES_TITLE} (ARS)')
     if _is_default: _cm.add_to(m)
     _fg = folium.FeatureGroup(name=_short, show=_is_default)
     _canasta_fg_ids[_col_id] = _fg.get_name()
@@ -1337,7 +1405,7 @@ _cad_opts  = ''.join([f'<option value="cadena-{c.replace(" ","_").replace("(",""
 
 info_h = (f'<div style="position:fixed;top:10px;left:50px;width:340px;background:white;border:2px solid #0055A4;'
           f'border-radius:8px;padding:12px 15px;font-family:Arial;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.15);">'
-          f'<div style="color:#0055A4;font-size:15px;font-weight:bold;margin-bottom:5px;">ICM-UADE — {NOMBRE_MES_TITLE}</div>'
+          f'<div style="color:#0055A4;font-size:15px;font-weight:bold;margin-bottom:5px;">ICR — {NOMBRE_MES_TITLE}</div>'
           f'<div style="font-size:11px;color:#555;line-height:1.5;">'
           f'<b>{len(_cgf_ref):,}</b> sucursales · <b>{len(CANASTAS_ACTIVAS)}</b> canastas<br>'
           f'Promedio: <span id="info_avg" style="font-weight:bold;"></span></div></div>')
@@ -1642,9 +1710,303 @@ for _col_id in CANASTAS_ACTIVAS:
     _sn   = serie_nac_dict[_col_id]
     _rng  = f'{_sn["mes"].min()} -> {_sn["mes"].max()}' if len(_sn) > 0 else 'sin historia'
     print(f'  [{_name}] {len(_cgf):,} sucs | Promedio: ${_prom:,.0f} | Serie: {_rng}')
-print('='*65)"""))
+print('='*65)
+if MES_PARCIAL:
+    print(f'\\n⚠️  {NOMBRE_MES_TITLE}: MES PARCIAL ({DIAS_CARGADOS}/{DIAS_MES} días).')
+    print('    Los promedios son un snapshot al día; la VARIACIÓN mensual es PRELIMINAR')
+    print('    (subestimada vs meses completos). Re-correr al cierre del mes para el dato final.')"""))
 
-# ── CELL 20 — DIAGNOSTIC: trazabilidad temporal de Candidatos ──────────────────
+# ── CELL 20 — VALORES PARA DOCUMENTO TÉCNICO ──────────────────────────────────
+cells.append(cell_code("""\
+# ============================================================
+# CELDA 20 — Valores para actualizar el documento técnico
+# ============================================================
+# Calcula todos los números que aparecen en el LaTeX (portada,
+# resumen ejecutivo, evolución, provincias, cadenas, barrios,
+# canastas especiales, acumulados) y los exporta como:
+#   - Print organizado por sección del documento
+#   - Hoja 'Valores_Documento' en canasta_analisis_{MES}.xlsx
+# ============================================================
+
+def _ar(x): return f"${int(round(x)):,}".replace(",", ".")
+def _pp(x, dec=2):
+    s = "+" if x >= 0 else ""; return f"{s}{x:.{dec}f}%".replace(".", ",")
+
+_MEDIA_ID = 'cantidad_03'
+_POP_ID   = 'cantidad_02'
+
+# ── 1. Valores por canasta ────────────────────────────────────────────────────
+_vals = {c: prom_nac_dict[c] for c in CANASTAS_ACTIVAS}
+_vars = {}
+for c in CANASTAS_ACTIVAS:
+    _sn = serie_nac_dict[c]
+    if len(_sn) > 1:
+        _vars[c] = _sn['variacion_mensual_%'].iloc[-1]
+
+_sorted_ids = sorted(CANASTAS_ACTIVAS, key=lambda c: _vals[c])
+_min_id, _max_id = _sorted_ids[0], _sorted_ids[-1]
+_brecha_abs = _vals[_max_id] - _vals[_min_id]
+_brecha_pct = _brecha_abs / _vals[_min_id] * 100
+
+# ── 2. Análisis provincial (canasta media) ────────────────────────────────────
+_v_media = _vals[_MEDIA_ID]
+_spv = serie_prov_dict[_MEDIA_ID].copy()
+_spv['vs_%'] = (_spv['canasta_total'] / _v_media - 1) * 100
+_prov_min = _spv.loc[_spv['canasta_total'].idxmin()]
+_prov_max = _spv.loc[_spv['canasta_total'].idxmax()]
+_disp_prov = (_prov_max['canasta_total'] - _prov_min['canasta_total']) / _prov_min['canasta_total'] * 100
+
+# ── 3. Rango sucursales (canasta media) ───────────────────────────────────────
+_cgf_m = canasta_geo_dict[_MEDIA_ID]
+_suc_min, _suc_max = _cgf_m['canasta_total'].min(), _cgf_m['canasta_total'].max()
+_p25, _p75 = _cgf_m['canasta_total'].quantile(0.25), _cgf_m['canasta_total'].quantile(0.75)
+_disp_suc = (_suc_max - _suc_min) / _suc_min * 100
+
+# ── 4. Cadenas nacionales (canasta media) ─────────────────────────────────────
+_rk_nac = (_cgf_m.groupby('cadena')
+            .agg(n=('canasta_total','count'), prom=('canasta_total','mean'))
+            .reset_index())
+_rk_nac = _rk_nac[_rk_nac['n'] >= MIN_SUCURSALES_RANKING].sort_values('prom', ascending=False)
+_disp_cad_nac = (_rk_nac['prom'].max() - _rk_nac['prom'].min()) / _rk_nac['prom'].min() * 100
+
+# ── 5. Cadenas AMBA (canasta media) ───────────────────────────────────────────
+_cgf_amba = _cgf_m[_cgf_m['PROVINCIA_NORM'].isin(['Buenos Aires','CABA'])].copy()
+_rk_amba = (_cgf_amba.groupby('cadena')
+             .agg(n=('canasta_total','count'), prom=('canasta_total','mean'))
+             .reset_index())
+_rk_amba = _rk_amba[_rk_amba['n'] >= MIN_SUCURSALES_RANKING].sort_values('prom', ascending=False)
+_disp_cad_amba = (_rk_amba['prom'].max() - _rk_amba['prom'].min()) / _rk_amba['prom'].min() * 100 if len(_rk_amba) >= 2 else 0
+
+# ── 6. Barrios CABA (canasta media) ───────────────────────────────────────────
+_cgf_caba = _cgf_m[_cgf_m['PROVINCIA_NORM'] == 'CABA'].copy()
+_cgf_caba['barrio'] = _cgf_caba.apply(
+    lambda r: det_barrio(r['sucursales_latitud'], r['sucursales_longitud']), axis=1)
+_brk = (_cgf_caba[_cgf_caba['barrio'] != 'Sin clasificar']
+         .groupby('barrio')['canasta_total']
+         .agg(['mean','count'])
+         .reset_index()
+         .rename(columns={'mean':'prom','count':'n'}))
+_brk = _brk[_brk['n'] >= 2].sort_values('prom', ascending=False).reset_index(drop=True)
+_prom_caba = _cgf_caba['canasta_total'].mean()
+_disp_bar = (_brk['prom'].max() - _brk['prom'].min()) / _brk['prom'].min() * 100 if len(_brk) >= 2 else 0
+
+# ── 7. Canastas especiales ────────────────────────────────────────────────────
+_prima_cel  = ((_vals.get('cantidad_05', _v_media) / _v_media) - 1) * 100 if 'cantidad_05' in _vals else None
+_ahorro_veg = ((_vals.get('cantidad_06', _vals.get(_POP_ID, 1)) / _vals.get(_POP_ID, 1)) - 1) * 100 if 'cantidad_06' in _vals and _POP_ID in _vals else None
+
+# ── 8. Acumulados desde MES_INICIO_GRAFICO ────────────────────────────────────
+_acum = {}
+for c in CANASTAS_ACTIVAS:
+    _sn = serie_nac_dict[c]
+    _mg = MES_INICIO_GRAFICO if MES_INICIO_GRAFICO in _sn['mes'].values else (_sn['mes'].min() if len(_sn) > 0 else None)
+    if _mg and len(_sn) >= 2:
+        _dg = _sn[_sn['mes'] >= _mg].reset_index(drop=True)
+        if len(_dg) >= 2:
+            _acum[c] = (_dg['canasta_nacional_ponderada'].iloc[-1] / _dg['canasta_nacional_ponderada'].iloc[0] - 1) * 100
+
+_ipc_b = ipc[ipc['mes'] == MES_INICIO_GRAFICO] if MES_INICIO_GRAFICO in ipc['mes'].values else ipc.iloc[[0]]
+_ipc_l = ipc.iloc[-1]
+_acum_ipc_gen = (_ipc_l['ipc_general'] / _ipc_b['ipc_general'].values[0] - 1) * 100
+_acum_ipc_ali = (_ipc_l['ipc_alimentos'] / _ipc_b['ipc_alimentos'].values[0] - 1) * 100 if _ipc_b['ipc_alimentos'].notna().all() else None
+
+# ── 9. Variaciones últimos 3 meses ────────────────────────────────────────────
+_var3_canastas = {}
+for c in CANASTAS_ACTIVAS:
+    _sn = serie_nac_dict[c]
+    if len(_sn) >= 3:
+        _var3_canastas[c] = _sn[['mes','variacion_mensual_%']].tail(3).values.tolist()
+
+_ipc_tail3 = ipc[['mes','ipc_general_var_%','ipc_alimentos_var_%']].tail(3)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# IMPRIMIR RESUMEN POR SECCIÓN DEL DOCUMENTO
+# ═══════════════════════════════════════════════════════════════════════════════
+print("=" * 72)
+print(f"  VALORES PARA DOCUMENTO TÉCNICO — {NOMBRE_MES_TITLE.upper()}")
+print("=" * 72)
+
+print("\\n[PORTADA / TÍTULO]")
+print(f"  Mes:                 {NOMBRE_MES_TITLE}{SUFIJO_PARCIAL}")
+print(f"  Canasta media:       {_ar(_v_media)}")
+print(f"  Var. mensual media:  {_pp(_vars.get(_MEDIA_ID, float('nan')))}" + ('  ⚠️ PRELIMINAR (mes parcial)' if MES_PARCIAL else ''))
+
+print("\\n[RESUMEN EJECUTIVO — Item 1: valores y variaciones por canasta]")
+for c in _sorted_ids:
+    _nm = CANASTA_NAMES[c]
+    print(f"  {_nm:<22} {_ar(_vals[c]):>12}   var.mensual: {_pp(_vars.get(c, float('nan')))}")
+print(f"  Brecha absoluta:       {_ar(_brecha_abs)}")
+print(f"  Brecha relativa:       {_brecha_pct:.1f}%  ({CANASTA_NAMES[_min_id]} a {CANASTA_NAMES[_max_id]})")
+
+print("\\n[RESUMEN EJECUTIVO — Item 2: patrón provincial]")
+print(f"  Prov. más barata:  {_prov_min['provincia']:<25} {_ar(_prov_min['canasta_total'])}  ({_pp(_prov_min['vs_%'])})")
+print(f"  Prov. más cara:    {_prov_max['provincia']:<25} {_ar(_prov_max['canasta_total'])}  ({_pp(_prov_max['vs_%'])})")
+print(f"  Dispersión prov.:  {_disp_prov:.1f}%")
+
+print("\\n[RESUMEN EJECUTIVO — Item 3: barrios CABA (top 3 / bottom 3)]")
+for _, r in _brk.head(3).iterrows():
+    print(f"  CARO   {r['barrio']:<25} {_ar(r['prom'])}  ({_pp((r['prom']/_prom_caba-1)*100)})")
+for _, r in _brk.tail(3).sort_values('prom').iterrows():
+    print(f"  BARATO {r['barrio']:<25} {_ar(r['prom'])}  ({_pp((r['prom']/_prom_caba-1)*100)})")
+print(f"  Dispersión CABA:   {_disp_bar:.2f}%")
+print(f"  Promedio CABA:     {_ar(_prom_caba)}")
+
+print("\\n[RESUMEN EJECUTIVO — Item 4: cadenas nacionales y AMBA]")
+print("  Nacional:")
+for _, r in _rk_nac.sort_values('prom', ascending=False).head(3).iterrows():
+    print(f"    CARA   {r['cadena']:<28} {_ar(r['prom'])}")
+for _, r in _rk_nac.sort_values('prom').head(1).iterrows():
+    print(f"    BARATA {r['cadena']:<28} {_ar(r['prom'])}")
+print(f"  Dispersión nacional: {_disp_cad_nac:.1f}%")
+if len(_rk_amba) >= 2:
+    print("  AMBA:")
+    for _, r in _rk_amba.head(1).iterrows():
+        print(f"    CARA   {r['cadena']:<28} {_ar(r['prom'])}")
+    for _, r in _rk_amba.tail(1).iterrows():
+        print(f"    BARATA {r['cadena']:<28} {_ar(r['prom'])}")
+    print(f"  Dispersión AMBA:     {_disp_cad_amba:.1f}%")
+
+print("\\n[RESUMEN EJECUTIVO — Item 5: canastas especiales]")
+if _prima_cel is not None:
+    print(f"  Prima celíaca:   +{abs(_prima_cel):.1f}%   ({_ar(_vals['cantidad_05'])} vs {_ar(_v_media)})")
+if _ahorro_veg is not None:
+    print(f"  Ahorro vegano:   {_pp(_ahorro_veg)}   ({_ar(_vals['cantidad_06'])} vs {_ar(_vals[_POP_ID])})")
+
+print(f"\\n[RESUMEN EJECUTIVO — Item 6: acumulados desde {MES_INICIO_GRAFICO}]")
+for c in _sorted_ids:
+    if c in _acum:
+        print(f"  {CANASTA_NAMES[c]:<22} {_pp(_acum[c])}")
+print(f"  {'IPC Nivel General':<22} {_pp(_acum_ipc_gen)}")
+if _acum_ipc_ali:
+    print(f"  {'IPC Alimentos':<22} {_pp(_acum_ipc_ali)}")
+
+print("\\n[SECCIÓN EVOLUCIÓN — Variaciones últimos 3 meses]")
+print(f"  {'Mes':<10}  {'IPC Gral':>10}  {'IPC Ali':>10}")
+for _, r in _ipc_tail3.iterrows():
+    print(f"  {r['mes']:<10}  {_pp(r['ipc_general_var_%']):>10}  {_pp(r['ipc_alimentos_var_%']):>10}")
+for c in CANASTAS_ACTIVAS:
+    if c in _var3_canastas:
+        _nm = CANASTA_NAMES[c]
+        _vs = [_pp(v[1]) for v in _var3_canastas[c]]
+        _ms = [v[0] for v in _var3_canastas[c]]
+        print(f"  {_nm:<22}  " + "  ".join(f"{m}: {v}" for m, v in zip(_ms, _vs)))
+
+print("\\n[SECCIÓN PROVINCIAL — Dispersión sucursales (canasta media)]")
+print(f"  Sucursal mínima:  {_ar(_suc_min)}")
+print(f"  Sucursal máxima:  {_ar(_suc_max)}")
+print(f"  Dispersión:       {_disp_suc:.1f}%")
+print(f"  P25:              {_ar(_p25)}")
+print(f"  P75:              {_ar(_p75)}")
+
+print("\\n[SECCIÓN CADENAS — Ranking nacional completo (canasta media)]")
+for _, r in _rk_nac.sort_values('prom', ascending=False).iterrows():
+    _vs_nac = (r['prom'] / _cgf_m['canasta_total'].mean() - 1) * 100
+    print(f"  {r['cadena']:<28} {int(r['n']):>4} sucs   {_ar(r['prom'])}  ({_pp(_vs_nac)})")
+
+if len(_rk_amba) >= 2:
+    print("\\n[SECCIÓN CADENAS — Ranking AMBA completo (canasta media)]")
+    _prom_amba = _cgf_amba['canasta_total'].mean()
+    for _, r in _rk_amba.sort_values('prom', ascending=False).iterrows():
+        _vs_amba = (r['prom'] / _prom_amba - 1) * 100
+        print(f"  {r['cadena']:<28} {int(r['n']):>4} sucs   {_ar(r['prom'])}  ({_pp(_vs_amba)})")
+
+print("\\n[SECCIÓN BARRIOS CABA — Ranking completo (canasta media)]")
+for i, r in _brk.iterrows():
+    _vs_c = (r['prom'] / _prom_caba - 1) * 100
+    _vs_p = (r['prom'] / _v_media - 1) * 100
+    print(f"  {str(i+1):>2}. {r['barrio']:<25} {int(r['n']):>3} sucs   {_ar(r['prom'])}  vs CABA: {_pp(_vs_c)}  vs país: {_pp(_vs_p)}")
+print("=" * 72)
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# EXPORTAR A EXCEL (nueva hoja en canasta_analisis_{MES}.xlsx)
+# ═══════════════════════════════════════════════════════════════════════════════
+import openpyxl as _opxl
+_xls_path = OUTPUT_DIR / f'canasta_analisis_{PERIODO}.xlsx'
+try:
+    _wb = _opxl.load_workbook(_xls_path)
+    _ws = _wb.create_sheet('Valores_Documento')
+
+    # Cabecera
+    _ws.append(['Seccion', 'Variable', 'Valor_LaTeX', 'Valor_numero'])
+    _hdr = _ws[1]
+    for _cell in _hdr:
+        _cell.font = _opxl.styles.Font(bold=True)
+
+    _rows_doc = []
+    # Portada
+    _rows_doc.append(['Portada', 'Mes', NOMBRE_MES_TITLE, NOMBRE_MES_TITLE])
+    _rows_doc.append(['Portada', 'Canasta media valor', _ar(_v_media), round(_v_media, 0)])
+    _rows_doc.append(['Portada', 'Canasta media var.mensual', _pp(_vars.get(_MEDIA_ID, 0)), round(_vars.get(_MEDIA_ID, 0), 2)])
+    # Canastas
+    for c in _sorted_ids:
+        _nm = CANASTA_NAMES[c]
+        _rows_doc.append(['Canastas', f'{_nm} — valor', _ar(_vals[c]), round(_vals[c], 0)])
+        _rows_doc.append(['Canastas', f'{_nm} — var.mensual', _pp(_vars.get(c, 0)), round(_vars.get(c, 0), 2)])
+    _rows_doc.append(['Canastas', 'Brecha absoluta', _ar(_brecha_abs), round(_brecha_abs, 0)])
+    _rows_doc.append(['Canastas', 'Brecha relativa (%)', f'{_brecha_pct:.1f}%', round(_brecha_pct, 1)])
+    # Provincias
+    _rows_doc.append(['Provincias', 'Prov. más barata (nombre)', _prov_min['provincia'], _prov_min['provincia']])
+    _rows_doc.append(['Provincias', 'Prov. más barata (valor)', _ar(_prov_min['canasta_total']), round(_prov_min['canasta_total'], 0)])
+    _rows_doc.append(['Provincias', 'Prov. más barata (vs. prom.)', _pp(_prov_min['vs_%']), round(_prov_min['vs_%'], 2)])
+    _rows_doc.append(['Provincias', 'Prov. más cara (nombre)', _prov_max['provincia'], _prov_max['provincia']])
+    _rows_doc.append(['Provincias', 'Prov. más cara (valor)', _ar(_prov_max['canasta_total']), round(_prov_max['canasta_total'], 0)])
+    _rows_doc.append(['Provincias', 'Prov. más cara (vs. prom.)', _pp(_prov_max['vs_%']), round(_prov_max['vs_%'], 2)])
+    _rows_doc.append(['Provincias', 'Dispersión interprovincial (%)', f'{_disp_prov:.1f}%', round(_disp_prov, 1)])
+    _rows_doc.append(['Provincias', 'Sucursal más barata', _ar(_suc_min), round(_suc_min, 0)])
+    _rows_doc.append(['Provincias', 'Sucursal más cara', _ar(_suc_max), round(_suc_max, 0)])
+    _rows_doc.append(['Provincias', 'Dispersión inter-sucursal (%)', f'{_disp_suc:.1f}%', round(_disp_suc, 1)])
+    _rows_doc.append(['Provincias', 'P25 sucursales', _ar(_p25), round(_p25, 0)])
+    _rows_doc.append(['Provincias', 'P75 sucursales', _ar(_p75), round(_p75, 0)])
+    # Cadenas nacionales
+    for _, r in _rk_nac.sort_values('prom', ascending=False).iterrows():
+        _rows_doc.append(['Cadenas_Nacional', r['cadena'], _ar(r['prom']), round(r['prom'], 0)])
+    _rows_doc.append(['Cadenas_Nacional', 'Dispersión (%)', f'{_disp_cad_nac:.1f}%', round(_disp_cad_nac, 1)])
+    # Cadenas AMBA
+    for _, r in _rk_amba.sort_values('prom', ascending=False).iterrows():
+        _rows_doc.append(['Cadenas_AMBA', r['cadena'], _ar(r['prom']), round(r['prom'], 0)])
+    if len(_rk_amba) >= 2:
+        _rows_doc.append(['Cadenas_AMBA', 'Dispersión (%)', f'{_disp_cad_amba:.1f}%', round(_disp_cad_amba, 1)])
+    # Barrios CABA
+    for i, r in _brk.iterrows():
+        _rows_doc.append(['Barrios_CABA', r['barrio'], _ar(r['prom']), round(r['prom'], 0)])
+    _rows_doc.append(['Barrios_CABA', 'Promedio CABA', _ar(_prom_caba), round(_prom_caba, 0)])
+    _rows_doc.append(['Barrios_CABA', 'Dispersión barrios (%)', f'{_disp_bar:.2f}%', round(_disp_bar, 2)])
+    # Canastas especiales
+    if _prima_cel is not None:
+        _rows_doc.append(['Especiales', 'Prima celíaca (%)', f'+{abs(_prima_cel):.1f}%', round(_prima_cel, 1)])
+    if _ahorro_veg is not None:
+        _rows_doc.append(['Especiales', 'Ahorro vegano (%)', _pp(_ahorro_veg), round(_ahorro_veg, 1)])
+    # Acumulados
+    for c in _sorted_ids:
+        if c in _acum:
+            _rows_doc.append(['Acumulados', f'{CANASTA_NAMES[c]} desde {MES_INICIO_GRAFICO}', _pp(_acum[c]), round(_acum[c], 1)])
+    _rows_doc.append(['Acumulados', f'IPC Nivel General desde {MES_INICIO_GRAFICO}', _pp(_acum_ipc_gen), round(_acum_ipc_gen, 1)])
+    if _acum_ipc_ali:
+        _rows_doc.append(['Acumulados', f'IPC Alimentos desde {MES_INICIO_GRAFICO}', _pp(_acum_ipc_ali), round(_acum_ipc_ali, 1)])
+    # Variaciones últimos 3 meses
+    for _, r in _ipc_tail3.iterrows():
+        _rows_doc.append(['Var_3meses', f'IPC General {r["mes"]}', _pp(r['ipc_general_var_%']), round(r['ipc_general_var_%'], 2)])
+        _rows_doc.append(['Var_3meses', f'IPC Alimentos {r["mes"]}', _pp(r['ipc_alimentos_var_%']), round(r['ipc_alimentos_var_%'], 2)])
+    for c in CANASTAS_ACTIVAS:
+        if c in _var3_canastas:
+            for _m, _v in _var3_canastas[c]:
+                _rows_doc.append(['Var_3meses', f'{CANASTA_NAMES[c]} {_m}', _pp(_v), round(_v, 2)])
+
+    for row in _rows_doc:
+        _ws.append(row)
+
+    # Ancho de columnas
+    _ws.column_dimensions['A'].width = 20
+    _ws.column_dimensions['B'].width = 40
+    _ws.column_dimensions['C'].width = 18
+    _ws.column_dimensions['D'].width = 16
+
+    _wb.save(_xls_path)
+    print(f'Hoja Valores_Documento agregada a: {_xls_path.name}')
+except Exception as _e:
+    print(f'AVISO: No se pudo agregar hoja al Excel: {_e}')
+"""))
+
+# ── CELL 21 — DIAGNOSTIC: trazabilidad temporal de Candidatos ──────────────────
 cells.append(cell_code("""\
 # ============================================================
 # CELDA 20 — DIAGNÓSTICO: Trazabilidad temporal de Candidatos
