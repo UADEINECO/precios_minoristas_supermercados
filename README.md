@@ -25,6 +25,7 @@ El proyecto responde tres preguntas:
 | `03_consolidacion_ultimo_mes` | Convierte el SEPA **diario** al formato **semestral wide** para analizar el mes en curso sin esperar la consolidación oficial. Subís `ultimo_mes.zip` al entorno de Colab y te devuelve los dos `.csv.gz` para descargar. Ver [sección detallada](#adelantar-el-mes-en-curso--03_consolidacion_ultimo_mes). | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/03_consolidacion_ultimo_mes.ipynb) |
 | `04_precios_seleccion` | Exporta un **Excel** con los precios diarios del último mes para todos los supermercados a menos de X km de un punto: una hoja por sucursal (productos × días) + una hoja general (producto × super, precio promedio). Ver [sección detallada](#precios-por-selección-geográfica--04_precios_seleccion). | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/04_precios_seleccion.ipynb) |
 | `05_evolucion_productos_representativos` | Igual que el Notebook 02, pero para **productos individuales** en vez de canastas: evolución de precio, mapas provinciales, comparación con el IPC y rankings por cadena/barrio de cada EAN que se ingrese. Ver [sección detallada](#evolución-de-productos-individuales--05_evolucion_productos_representativos). | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/05_evolucion_productos_representativos.ipynb) |
+| `06_evolucion_brecha_celiaca` | Mide la **brecha celíaca** (canasta sin-TACC vs. base con TACC) y su evolución **diaria, semanal y mensual**, usando solo tipos de producto con dicotomía celíaca (2–3 EANs representativos por lado, promediados). Brecha **intra-sucursal**, desagregada por provincia, cadena y concentración de comercios. Ver [sección detallada](#brecha-celíaca--06_evolucion_brecha_celiaca). | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/santiagoriverti/precios_minoristas_supermercados/blob/main/notebooks/06_evolucion_brecha_celiaca.ipynb) |
 
 > **¿Ves una versión vieja en Colab?** El badge siempre apunta a la última versión en GitHub, pero Colab puede mostrar una copia cacheada de tu Drive. Para forzar la actualización: eliminá el notebook de `Mi unidad/Colab Notebooks/` en Google Drive y volvé a hacer clic en el badge.
 
@@ -143,6 +144,15 @@ Todos los productos presentes en el dataset que tienen información en el maestr
 
 El Notebook 02 genera outputs **por cada canasta activa** (columnas con al menos un producto con cantidad > 0).
 
+> ### 🔵 Doble análisis: MEDIANA y PROMEDIO (desde 2026-08)
+> **Todos** los artefactos se generan por duplicado, con dos criterios de agregación, y vos elegís cuál usar:
+> - **MEDIANA** — nombres **sin sufijo** (como siempre): `mapa_canasta_media_2026-07.png`, `Prov_media`, `tabla_canasta_media_2026-07.tex`, `mapa_interactivo_MMAAAA.html`, columna `canasta_total`.
+> - **PROMEDIO** — mismos nombres con sufijo **`_prom`**: `mapa_canasta_media_2026-07_prom.png`, `..._prom.tex`, `mapa_interactivo_MMAAAA_prom.html`, columnas `canasta_total_prom` / `_prom_%`.
+>
+> El **promedio saca outliers**: en cada grupo descarta los valores fuera de `[mediana/4, mediana×4]` (errores de carga del SEPA) antes de promediar. Cada análisis es **coherente en todos los niveles** (sucursal → provincia → cadena → nacional usa siempre su estadístico).
+>
+> **⚠️ Cambio de criterio del mes**: el precio por sucursal ahora se calcula sobre **todos los días del mes** (mediana o promedio), antes era solo el primer día. Los niveles medianos de julio 2026 en adelante no son comparables 1:1 con informes viejos.
+
 ### Gráficos combinados (`.png`) — todas las canastas en un solo gráfico
 
 | Archivo | Contenido |
@@ -166,7 +176,7 @@ Donde `{canasta}` es `vulnerable`, `popular`, `media`, `media_alta`, `canasta05`
 
 ### Mapa interactivo (`.html`) — un único mapa con todas las canastas
 
-`mapa_interactivo_MMAAAA.html` — Mapa Folium con las ~2.373 sucursales de Argentina, coloreadas por costo de canasta. Incluye:
+Se generan **dos** mapas: `mapa_interactivo_MMAAAA.html` (costo mediano) y `mapa_interactivo_MMAAAA_prom.html` (costo promedio, outliers fuera). Mapa Folium con las ~2.373 sucursales de Argentina, coloreadas por costo de canasta. Incluye:
 - **Selector de canasta**: cambiar entre las 6 canastas activas sin recargar
 - **Filtro de cadena**: mostrar solo Coto, DIA, Carrefour, etc.
 - **Filtro de provincia**: aislar una jurisdicción
@@ -180,19 +190,19 @@ Donde `{canasta}` es `vulnerable`, `popular`, `media`, `media_alta`, `canasta05`
 | Hoja | Contenido |
 |------|-----------|
 | `Evolucion_IPC` | Serie mensual en formato ancho: todas las canastas + IPC General + IPC Alimentos |
-| `Prov_{canasta}` | Costo mediano por provincia + desvío vs. promedio nacional (una hoja por canasta) |
-| `Ranking_{canasta}` | Ranking de cadenas por costo promedio (una hoja por canasta) |
-| `Sucs_{canasta}` | Costo por sucursal con cadena, provincia y coordenadas (una hoja por canasta) |
-| `Serie_precios` | Precio mediano por canasta × producto × mes (toda la serie histórica, formato largo) |
+| `Prov_{canasta}` | Costo por provincia + desvío vs. promedio nacional — columnas `canasta_total`/`vs_promedio_%` (mediana) y `canasta_total_prom`/`vs_promedio_prom_%` (promedio) |
+| `Ranking_{canasta}` | Ranking de cadenas — columnas `canasta_mediana` y `canasta_prom` (con sus `vs_%`) |
+| `Sucs_{canasta}` | Costo por sucursal con cadena, provincia y coordenadas — columnas `canasta_total` y `canasta_total_prom` |
+| `Serie_precios` | Precio mediano **y promedio** por canasta × producto × mes (`precio_mediano`/`costo_item` + `precio_prom`/`costo_item_prom`) |
 | `Valores_Documento` | Todos los valores del informe LaTeX listos para copiar (por sección) |
 | `belgrano` | Cadenas presentes en el barrio de Belgrano (canasta media): cadena, nº de sucursales y canasta promedio. Sucursales geolocalizadas por lat/lon. |
 | `Pinamar` | Sucursales relevadas en Pinamar (canasta media): cadena, nombre de sucursal y canasta. Una fila por sucursal, geolocalizadas por lat/lon. |
 | `costa` | Ranking de localidades de la Costa Atlántica bonaerense (canasta media): localidad, nº de sucursales, canasta promedio y desvío vs. promedio país. Geolocalizadas por lat/lon. |
 | `CABA` | Ranking de barrios de CABA (canasta media, barrios con ≥2 sucursales): barrio, nº de sucursales y canasta promedio, más promedio CABA y promedio país. Geolocalizados por lat/lon. |
 
-### LaTeX (`.tex`) — uno por cada canasta activa
+### LaTeX (`.tex`) — dos por cada canasta activa (mediana y `_prom`)
 
-`tabla_canasta_{canasta}_YYYY-MM.tex` — Tabla de provincias lista para incluir en un paper.
+`tabla_canasta_{canasta}_YYYY-MM.tex` (mediana) y `tabla_canasta_{canasta}_YYYY-MM_prom.tex` (promedio) — Tabla de provincias lista para incluir en un paper.
 
 ---
 
@@ -457,24 +467,54 @@ Mismo análisis que el Notebook 02 (evolución vs. IPC, provincias, mapas, ranki
 
 ### Qué genera (por cada producto)
 
+> Igual que el Notebook 02, **todo se genera por duplicado**: análisis **mediana** (sin sufijo) y análisis **promedio** (sufijo `_prom`, outliers fuera). Ver el recuadro azul de "Output del Notebook 02".
+
 | Salida | Contenido |
 |--------|-----------|
-| `indices_productos_vs_ipc_MMAAAA.png` / `variaciones_productos_vs_ipc_MMAAAA.png` | Índice base 100 y variación mensual de cada producto vs. IPC General y Alimentos |
-| `ranking_productos_MMAAAA.png` | Ranking de precio promedio nacional entre los productos consultados |
-| `mapa_producto_{ean}_MMAAAA.png` | Mapa coroplético por provincia (uno por producto) |
-| `mapa_interactivo_MMAAAA.html` | Mapa Folium con selector de producto, filtro de cadena y provincia (igual que el Notebook 02) |
-| `ranking_cadenas_nacional/amba_MMAAAA_{ean}.png` | Ranking de cadenas por precio promedio (uno por producto) |
-| `tabla_producto_{ean}_YYYY-MM.tex` | Tabla LaTeX de precios por provincia (una por producto) |
-| `productos_analisis_YYYY-MM.xlsx` | Excel con hoja `Productos` (índice), `Evolucion_IPC`, `Prov_/Rank_/Sucs_` por producto, `Serie_precios` y `Valores_Documento` |
+| `indices_productos_vs_ipc_MMAAAA{_prom}.png` / `variaciones_productos_vs_ipc_MMAAAA{_prom}.png` | Índice base 100 y variación mensual de cada producto vs. IPC General y Alimentos |
+| `ranking_productos_MMAAAA{_prom}.png` | Ranking de precio nacional entre los productos consultados |
+| `mapa_producto_{ean}_MMAAAA{_prom}.png` | Mapa coroplético por provincia (uno por producto) |
+| `mapa_interactivo_MMAAAA.html` + `..._prom.html` | Dos mapas Folium (mediana y promedio) con selector de producto, filtro de cadena y provincia |
+| `ranking_cadenas_nacional/amba_MMAAAA_{ean}{_prom}.png` | Ranking de cadenas por precio (uno por producto) |
+| `tabla_producto_{ean}_YYYY-MM{_prom}.tex` | Tabla LaTeX de precios por provincia (una por producto) |
+| `productos_analisis_YYYY-MM.xlsx` | Excel con hoja `Productos` (índice, con `precio_mediana` y `precio_prom`), `Evolucion_IPC`, `Prov_/Rank_/Sucs_` por producto (columnas mediana + `_prom`), `Serie_precios` y `Valores_Documento` |
 
 ### Diferencias clave frente al Notebook 02
 
 - **Sin cantidades ni ponderación**: cada producto es su propio EAN (cantidad = 1), no hay imputación por mediana nacional — una sucursal aparece para un producto solo si efectivamente lo vende.
 - **Sin límite de productos**: a diferencia de las 6 columnas fijas de canasta, `EANS_INPUT` acepta cualquier cantidad de EANs.
 - **Cobertura combinada**: los gráficos de cobertura (`cobertura_provincia`/`cobertura_cadena`) se calculan sobre la unión de todos los productos consultados, no sobre uno de referencia.
-- Comparte con el Notebook 02 el mismo maestro de sucursales/cadenas/provincias, el mismo caché de serie histórica (`hist_union_HASH.parquet`, invalidado solo si cambian los EANs) y la misma detección de **mes parcial**.
+- Comparte con el Notebook 02 el mismo maestro de sucursales/cadenas/provincias, el mismo caché de serie histórica (`hist_union_HASH_v2m.parquet`, invalidado solo si cambian los EANs) y la misma detección de **mes parcial**.
 
 > Requiere en `carga/` (Drive) los ZIPs SEPA, `IPC.xlsx` y `ar.json` (igual que el Notebook 02). Los maestros se descargan solos desde GitHub.
+
+---
+
+## Brecha celíaca — `06_evolucion_brecha_celiaca`
+
+Mide la **brecha** entre una canasta **base** (productos con TACC) y su equivalente **sin-TACC** (canasta celíaca), y su evolución **diaria, semanal y mensual**, desagregada por provincia, cadena y concentración de comercios.
+
+> **Documento técnico completo**: [`docs/BRECHA_CELIACA.md`](docs/BRECHA_CELIACA.md) (metodología detallada, plantilla de tipos/EANs, outputs, limitaciones).
+
+### Metodología (acordada con los investigadores)
+- **Solo tipos con dicotomía celíaca** (fideos, galletitas, pan rallado, harina/premezcla, caldo, almidón…). Nada de limpieza/higiene/otros alimentos: la brecha se reporta sobre esa canasta acotada, sin maquillarla debajo de productos sin dicotomía.
+- **2–3 EANs representativos por lado y por tipo**, promediados: el precio del tipo en una sucursal/día = promedio de los representativos presentes. Si falta uno, los presentes lo cubren → robusto a faltantes y a la elección de "EL" representativo.
+- **Brecha intra-sucursal**: en cada sucursal/día se arman ambas canastas (misma composición de tipos y cantidades) y `brecha = celíaca/base − 1`; recién después se agrega por provincia/cadena/tiempo. Controla el nivel de precios propio de cada sucursal.
+- Agregación por **mediana** (robusta) y **promedio** (outliers fuera), como el resto del proyecto.
+
+### Config (CELDA 1)
+El diccionario `TIPOS` — un tipo por entrada, con `qty`, `tacc: [EANs]`, `sin_tacc: [EANs]`. Viene con una **plantilla de ejemplo** (EANs placeholder) que hay que reemplazar por los EANs reales. Otros parámetros: `MIN_TIPOS` (mínimo de tipos presentes por sucursal/día), `VENTANA_DIARIA_MESES` (la serie diaria usa solo los últimos N meses; semanal y mensual usan todo el histórico).
+
+### Qué genera
+| Salida | Contenido |
+|--------|-----------|
+| `brecha_mensual_MMAAAA.png` / `brecha_diaria_MMAAAA.png` | Evolución de la brecha (mediana + promedio); ¿se mantiene o se amplía? |
+| `brecha_provincia_MMAAAA.png` / `brecha_cadena_MMAAAA.png` | Brecha por provincia y por cadena |
+| `brecha_concentracion_MMAAAA.png` | Brecha vs. nº de sucursales por localidad (scatter + correlación) |
+| `mapa_brecha_MMAAAA.png` | Mapa coroplético de la brecha por provincia |
+| `brecha_celiaca_YYYY-MM.xlsx` | Excel: `Serie_diaria`/`Serie_semanal`/`Serie_mensual`, `Brecha_provincia`, `Brecha_cadena`, `Concentracion`, `Brecha_sucursal`, y **`Detalle_producto`** (precio por sucursal × EAN del último mes, con tipo/rol/descripción) |
+
+> Requiere en `carga/` (Drive) los ZIPs SEPA y `ar.json` (para el mapa). Los maestros se descargan solos desde GitHub. Los días salen de las columnas `precio_YYYYMMDD` de los semestrales.
 
 ---
 
@@ -490,16 +530,20 @@ precios_minoristas_supermercados/
 │   ├── 03_consolidacion_ultimo_mes.py            # Script 3 — misma lógica para correr local
 │   ├── 04_precios_seleccion.ipynb                # Notebook 4 — precios diarios por sucursal cercana a un punto
 │   ├── 05_evolucion_productos_representativos.ipynb # Notebook 5 — análisis tipo Notebook 2 por producto individual (EAN)
+│   ├── 06_evolucion_brecha_celiaca.ipynb        # Notebook 6 — brecha celíaca (TACC vs sin-TACC), diaria/semanal/mensual
 │   ├── gen_nb02.py                               # Script fuente que genera el Notebook 2
 │   ├── gen_nb04.py                               # Script fuente que genera el Notebook 4
-│   └── gen_nb05.py                               # Script fuente que genera el Notebook 5
+│   ├── gen_nb05.py                               # Script fuente que genera el Notebook 5
+│   └── gen_nb06.py                               # Script fuente que genera el Notebook 6
 ├── data/                                # Maestros de referencia (se descargan automáticamente)
 │   ├── Maestro de Productos Interno.xlsx    # ~176K productos con rubro/categoría/subcategoría
 │   ├── maestro_sucursales_completo.xlsx     # 3.611 sucursales con cadena, provincia, región
 │   └── maestro-provincias.xlsx              # Códigos SEPA → nombres de provincia
 └── docs/                                # Documentación técnica
+    ├── METODOLOGIA.md                   # Metodología ICR, canastas ENGHo, doble análisis media/mediana
     ├── CONTEXTO.md                      # Arquitectura, pipeline detallado, historial de cambios
-    ├── SEPA_TECNICO.md                  # Formato SEPA, factor precio, cadenas, trampas conocidas
+    ├── SEPA_TECNICO.md                  # Formato SEPA, factor precio, cadenas, lectura diaria, trampas
+    ├── BRECHA_CELIACA.md               # Notebook 06 — brecha TACC vs sin-TACC (metodología completa)
     └── BUGS_Y_MEJORAS.md               # Bugs resueltos y mejoras pendientes
 ```
 
@@ -539,6 +583,7 @@ El Notebook 02 usa dos estrategias para manejar la complejidad de múltiples can
 | [`docs/METODOLOGIA.md`](docs/METODOLOGIA.md) | **Metodología completa**: fuente de datos, score de cobertura, canastas ENGHo por quintil (coeficiente de Engel), filtros de calidad (score ≥ 0.88, trazabilidad ≥ 90%), limitaciones conocidas, historial de versiones de canastas |
 | [`docs/CONTEXTO.md`](docs/CONTEXTO.md) | Objetivo del proyecto, descripción del pipeline celda por celda, métricas de ejecución reales, historial completo de cambios |
 | [`docs/SEPA_TECNICO.md`](docs/SEPA_TECNICO.md) | Formato semestral vs. diario, autodetección de FACTOR_PRECIO, diccionario de cadenas, maestros de referencia, arquitectura anti-OOM, trampas conocidas en la selección de grupos, patrones técnicos del Notebook 02 |
+| [`docs/BRECHA_CELIACA.md`](docs/BRECHA_CELIACA.md) | **Notebook 06 — brecha celíaca (TACC vs sin-TACC)**: metodología (decisiones con los investigadores), definición de canastas y brecha intra-sucursal, resolución diaria/semanal/mensual, plantilla curada de tipos/EANs, outputs, limitaciones |
 | [`docs/BUGS_Y_MEJORAS.md`](docs/BUGS_Y_MEJORAS.md) | Bugs resueltos y mejoras pendientes, causa raíz, evidencia y fix aplicado |
 
 ---

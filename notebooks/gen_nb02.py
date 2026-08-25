@@ -1100,7 +1100,7 @@ for _col_id in CANASTAS_ACTIVAS:
             f'\\\\caption{{Canasta {_name} por provincia ({_mes_s} {_anio_s}) --- analisis {_TIT}}}',
             r'\\begin{tabular}{@{}l r r@{}}',
             r'\\toprule',
-            r'\\textbf{Provincia} & \\textbf{Canasta} & \\shortstack{\\textbf{Vs. promedio}\\\\\\\\\\textbf{pais (\\%)}} \\\\\\\\',
+            f'\\\\textbf{{Provincia}} & \\\\textbf{{Canasta}} & \\\\shortstack{{\\\\textbf{{Vs. promedio}}\\\\\\\\\\\\textbf{{pais (\\\\%)}}}} \\\\\\\\',
             r'\\midrule',
         ]
         for _, r in _spv.iterrows():
@@ -1376,186 +1376,188 @@ cells.append(cell_code("""\
 # ============================================================
 def fmtm(x): return f'{x:,.0f}'.replace(',','.')
 
-# ── Construir datos compactos para popups (almacenados una vez) ──────────────
-_cgf_ref = canasta_geo_dict[CANASTAS_ACTIVAS[0]]
-provs_u  = sorted(_cgf_ref['PROVINCIA_NORM'].unique())
+# Dos mapas: analisis MEDIANA (sin sufijo) y PROMEDIO (_prom)
+for _SFX, _TIT, _VCOL in [('','mediana','canasta_total'), ('_prom','promedio','canasta_total_prom')]:
+    # ── Construir datos compactos para popups (almacenados una vez) ──────────────
+    _cgf_ref = canasta_geo_dict[CANASTAS_ACTIVAS[0]]
+    provs_u  = sorted(_cgf_ref['PROVINCIA_NORM'].unique())
 
-# Popup compacto: solo totales por sucursal/canasta (sin detalle de productos)
-# → JSON ~300 KB en vez de ~60 MB
-_popup_data = {}
-for _col_id in CANASTAS_ACTIVAS:
-    _nc = len(CANASTAS[_col_id])
-    for _, _r in canasta_geo_dict[_col_id].iterrows():
-        _sk = f"{_r['id_comercio']}_{_r['id_bandera']}_{_r['id_sucursal']}"
-        if _sk not in _popup_data:
-            _popup_data[_sk] = {
-                'nom': str(_r['sucursales_nombre'])[:40],
-                'bar': str(_r.get('sucursales_barrio') or _r.get('sucursales_localidad') or '')[:30],
-                'prv': _r['PROVINCIA_NORM'],
-                'cad': _r['cadena'],
-                'tip': str(_r.get('sucursales_tipo') or 'N/D'),
-                'can': {}
+    # Popup compacto: solo totales por sucursal/canasta (sin detalle de productos)
+    # → JSON ~300 KB en vez de ~60 MB
+    _popup_data = {}
+    for _col_id in CANASTAS_ACTIVAS:
+        _nc = len(CANASTAS[_col_id])
+        for _, _r in canasta_geo_dict[_col_id].iterrows():
+            _sk = f"{_r['id_comercio']}_{_r['id_bandera']}_{_r['id_sucursal']}"
+            if _sk not in _popup_data:
+                _popup_data[_sk] = {
+                    'nom': str(_r['sucursales_nombre'])[:40],
+                    'bar': str(_r.get('sucursales_barrio') or _r.get('sucursales_localidad') or '')[:30],
+                    'prv': _r['PROVINCIA_NORM'],
+                    'cad': _r['cadena'],
+                    'tip': str(_r.get('sucursales_tipo') or 'N/D'),
+                    'can': {}
+                }
+            _popup_data[_sk]['can'][_col_id] = {
+                't': int(_r[_VCOL]),
+                'p': int(_r['productos_propios']),
+                'n': _nc
             }
-        _popup_data[_sk]['can'][_col_id] = {
-            't': int(_r['canasta_total']),
-            'p': int(_r['productos_propios']),
-            'n': _nc
-        }
 
-_popup_json = _json.dumps(_popup_data, ensure_ascii=False, separators=(',',':'))
-print(f'Datos popup: {len(_popup_data):,} sucursales | {len(_popup_json)/1024/1024:.1f} MB JSON compacto')
+    _popup_json = _json.dumps(_popup_data, ensure_ascii=False, separators=(',',':'))
+    print(f'Datos popup: {len(_popup_data):,} sucursales | {len(_popup_json)/1024/1024:.1f} MB JSON compacto')
 
-# ── Mapa Folium ───────────────────────────────────────────────────────────────
-m = folium.Map(location=[-38.0,-63.5], zoom_start=5,
-               tiles='cartodbpositron', control_scale=True)
-folium.map.Marker(
-    location=[-51.7963,-59.5236],
-    icon=folium.DivIcon(icon_size=(140,28), icon_anchor=(70,14),
-        html='<div style="background:rgba(255,255,255,.95);border:1px solid #777;border-radius:3px;padding:3px 7px;font-family:Arial;font-size:11px;font-weight:600;text-align:center;white-space:nowrap;">Islas Malvinas (ARG)</div>')
-).add_to(m)
+    # ── Mapa Folium ───────────────────────────────────────────────────────────────
+    m = folium.Map(location=[-38.0,-63.5], zoom_start=5,
+                   tiles='cartodbpositron', control_scale=True)
+    folium.map.Marker(
+        location=[-51.7963,-59.5236],
+        icon=folium.DivIcon(icon_size=(140,28), icon_anchor=(70,14),
+            html='<div style="background:rgba(255,255,255,.95);border:1px solid #777;border-radius:3px;padding:3px 7px;font-family:Arial;font-size:11px;font-weight:600;text-align:center;white-space:nowrap;">Islas Malvinas (ARG)</div>')
+    ).add_to(m)
 
-_canasta_fg_ids = {}
-for _col_id in CANASTAS_ACTIVAS:
-    _name  = CANASTA_NAMES[_col_id]
-    _short = CANASTA_SHORT[_col_id]
-    _cgf   = canasta_geo_dict[_col_id]
-    _is_default = (_col_id == CANASTAS_ACTIVAS[0])
-    _vmin = _cgf['canasta_total'].quantile(0.05)
-    _vmax = _cgf['canasta_total'].quantile(0.95)
-    if _vmin == _vmax: _vmin, _vmax = _cgf['canasta_total'].min(), _cgf['canasta_total'].max()
-    _cm = LinearColormap(
-        colors=['#1a9850','#66bd63','#a6d96a','#fee08b','#fdae61','#f46d43','#d73027'],
-        vmin=_vmin, vmax=_vmax, caption=f'ICR {_name} — {NOMBRE_MES_TITLE} (ARS)')
-    if _is_default: _cm.add_to(m)
-    _fg = folium.FeatureGroup(name=_short, show=_is_default)
-    _canasta_fg_ids[_col_id] = _fg.get_name()
-    for _, _r in _cgf.iterrows():
-        val  = _r['canasta_total']
-        col  = _cm(max(_vmin, min(_vmax, val)))
-        cad  = _r['cadena']
-        prv  = _r['PROVINCIA_NORM']
-        _sk  = f"{_r['id_comercio']}_{_r['id_bandera']}_{_r['id_sucursal']}"
-        cl   = (f'sucursal-marker canasta-{_short}'
-                f' cadena-{cad.replace(" ","_").replace("(","").replace(")","").replace("/","")}'
-                f' prov-{prv.replace(" ","_").replace("(","").replace(")","").replace("/","")}')
-        # Popup mínimo: placeholder que JS rellena on-demand al hacer click
-        _ph = (f'<div class="lz-pop" data-key="{_sk}" data-can="{_col_id}"'
-               f' style="font-family:Arial;min-width:200px;text-align:center;padding:15px">'
-               f'<span style="color:#aaa;font-size:12px">Cargando detalle...</span></div>')
-        folium.CircleMarker(
-            location=[_r['sucursales_latitud'], _r['sucursales_longitud']],
-            radius=5, color=col, fill=True, fillColor=col, fillOpacity=0.8, weight=1,
-            tooltip=f'<b>{cad}</b><br>{prv}<br><b>${fmtm(val)}</b>',
-            popup=folium.Popup(_ph, max_width=450), className=cl
-        ).add_to(_fg)
-    _fg.add_to(m)
+    _canasta_fg_ids = {}
+    for _col_id in CANASTAS_ACTIVAS:
+        _name  = CANASTA_NAMES[_col_id]
+        _short = CANASTA_SHORT[_col_id]
+        _cgf   = canasta_geo_dict[_col_id]
+        _is_default = (_col_id == CANASTAS_ACTIVAS[0])
+        _vmin = _cgf[_VCOL].quantile(0.05)
+        _vmax = _cgf[_VCOL].quantile(0.95)
+        if _vmin == _vmax: _vmin, _vmax = _cgf[_VCOL].min(), _cgf[_VCOL].max()
+        _cm = LinearColormap(
+            colors=['#1a9850','#66bd63','#a6d96a','#fee08b','#fdae61','#f46d43','#d73027'],
+            vmin=_vmin, vmax=_vmax, caption=f'ICR {_name} — {NOMBRE_MES_TITLE} ({_TIT}, ARS)')
+        if _is_default: _cm.add_to(m)
+        _fg = folium.FeatureGroup(name=_short, show=_is_default)
+        _canasta_fg_ids[_col_id] = _fg.get_name()
+        for _, _r in _cgf.iterrows():
+            val  = _r[_VCOL]
+            col  = _cm(max(_vmin, min(_vmax, val)))
+            cad  = _r['cadena']
+            prv  = _r['PROVINCIA_NORM']
+            _sk  = f"{_r['id_comercio']}_{_r['id_bandera']}_{_r['id_sucursal']}"
+            cl   = (f'sucursal-marker canasta-{_short}'
+                    f' cadena-{cad.replace(" ","_").replace("(","").replace(")","").replace("/","")}'
+                    f' prov-{prv.replace(" ","_").replace("(","").replace(")","").replace("/","")}')
+            # Popup mínimo: placeholder que JS rellena on-demand al hacer click
+            _ph = (f'<div class="lz-pop" data-key="{_sk}" data-can="{_col_id}"'
+                   f' style="font-family:Arial;min-width:200px;text-align:center;padding:15px">'
+                   f'<span style="color:#aaa;font-size:12px">Cargando detalle...</span></div>')
+            folium.CircleMarker(
+                location=[_r['sucursales_latitud'], _r['sucursales_longitud']],
+                radius=5, color=col, fill=True, fillColor=col, fillOpacity=0.8, weight=1,
+                tooltip=f'<b>{cad}</b><br>{prv}<br><b>${fmtm(val)}</b>',
+                popup=folium.Popup(_ph, max_width=450), className=cl
+            ).add_to(_fg)
+        _fg.add_to(m)
 
-_map_var    = m.get_name()
-_fg_ids_str = '{' + ','.join(f'"{k}":"{v}"' for k,v in _canasta_fg_ids.items()) + '}'
-_names_str  = '{' + ','.join(f'"{k}":"{CANASTA_NAMES[k]}"' for k in CANASTAS_ACTIVAS) + '}'
-_avgs_str   = '{' + ','.join(f'"{k}":{int(canasta_geo_dict[k]["canasta_total"].mean())}' for k in CANASTAS_ACTIVAS) + '}'
+    _map_var    = m.get_name()
+    _fg_ids_str = '{' + ','.join(f'"{k}":"{v}"' for k,v in _canasta_fg_ids.items()) + '}'
+    _names_str  = '{' + ','.join(f'"{k}":"{CANASTA_NAMES[k]}"' for k in CANASTAS_ACTIVAS) + '}'
+    _avgs_str   = '{' + ','.join(f'"{k}":{int(canasta_geo_dict[k][_VCOL].mean())}' for k in CANASTAS_ACTIVAS) + '}'
 
-# Embeber JSON en script tag de tipo application/json (sin escape JS)
-m.get_root().html.add_child(folium.Element(
-    f'<script type="application/json" id="_pd_json">{_popup_json}</script>'))
+    # Embeber JSON en script tag de tipo application/json (sin escape JS)
+    m.get_root().html.add_child(folium.Element(
+        f'<script type="application/json" id="_pd_json">{_popup_json}</script>'))
 
-prov_opts  = ''.join([f'<option value="prov-{p.replace(" ","_")}">{p}</option>' for p in provs_u])
-_can_opts  = ''.join([f'<option value="{k}">{CANASTA_NAMES[k]}</option>' for k in CANASTAS_ACTIVAS])
-_cadenas_u = sorted(_cgf_ref['cadena'].unique())
-_cad_opts  = ''.join([f'<option value="cadena-{c.replace(" ","_").replace("(","").replace(")","").replace("/","")}">{c}</option>' for c in _cadenas_u])
+    prov_opts  = ''.join([f'<option value="prov-{p.replace(" ","_")}">{p}</option>' for p in provs_u])
+    _can_opts  = ''.join([f'<option value="{k}">{CANASTA_NAMES[k]}</option>' for k in CANASTAS_ACTIVAS])
+    _cadenas_u = sorted(_cgf_ref['cadena'].unique())
+    _cad_opts  = ''.join([f'<option value="cadena-{c.replace(" ","_").replace("(","").replace(")","").replace("/","")}">{c}</option>' for c in _cadenas_u])
 
-info_h = (f'<div style="position:fixed;top:10px;left:50px;width:340px;background:white;border:2px solid #0055A4;'
-          f'border-radius:8px;padding:12px 15px;font-family:Arial;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.15);">'
-          f'<div style="color:#0055A4;font-size:15px;font-weight:bold;margin-bottom:5px;">ICR — {NOMBRE_MES_TITLE}</div>'
-          f'<div style="font-size:11px;color:#555;line-height:1.5;">'
-          f'<b>{len(_cgf_ref):,}</b> sucursales · <b>{len(CANASTAS_ACTIVAS)}</b> canastas<br>'
-          f'Promedio: <span id="info_avg" style="font-weight:bold;"></span></div></div>')
-m.get_root().html.add_child(folium.Element(info_h))
+    info_h = (f'<div style="position:fixed;top:10px;left:50px;width:340px;background:white;border:2px solid #0055A4;'
+              f'border-radius:8px;padding:12px 15px;font-family:Arial;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.15);">'
+              f'<div style="color:#0055A4;font-size:15px;font-weight:bold;margin-bottom:5px;">ICR — {NOMBRE_MES_TITLE} ({_TIT})</div>'
+              f'<div style="font-size:11px;color:#555;line-height:1.5;">'
+              f'<b>{len(_cgf_ref):,}</b> sucursales · <b>{len(CANASTAS_ACTIVAS)}</b> canastas<br>'
+              f'Promedio: <span id="info_avg" style="font-weight:bold;"></span></div></div>')
+    m.get_root().html.add_child(folium.Element(info_h))
 
-filtros_h = (
-    f'<div id="pf" style="position:fixed;bottom:25px;left:50px;width:280px;background:white;'
-    f'border:2px solid #0055A4;border-radius:8px;padding:12px 15px;font-family:Arial;z-index:9999;">'
-    f'<div style="color:#0055A4;font-size:13px;font-weight:bold;margin-bottom:8px;">🔍 Filtros</div>'
-    f'<label style="font-size:11px;color:#555;display:block;margin-top:4px;">Canasta:'
-    f'<select id="fcan" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">{_can_opts}</select></label>'
-    f'<label style="font-size:11px;color:#555;display:block;margin-top:6px;">Cadena:'
-    f'<select id="fca" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">'
-    f'<option value="all">Todas</option>{_cad_opts}</select></label>'
-    f'<label style="font-size:11px;color:#555;display:block;margin-top:6px;">Provincia:'
-    f'<select id="fp" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">'
-    f'<option value="all">Todas</option>{prov_opts}</select></label>'
-    f'<button id="fr" style="width:100%;margin-top:10px;padding:6px;background:#f0f0f0;'
-    f'border:1px solid #ccc;border-radius:4px;font-size:11px;cursor:pointer;">Restablecer</button></div>'
-    f'<style>'
-    f'.lz-w{{font-family:Arial;font-size:12px;width:420px;max-height:500px;overflow-y:auto}}'
-    f'.lz-h4{{margin:0;color:#0055A4}}'
-    f'.lz-nfo{{font-size:11px;color:#555;margin-bottom:5px}}'
-    f'.lz-bg{{background:#e6eef7;padding:2px 6px;border-radius:3px;font-size:10px}}'
-    f'.lz-cx{{text-align:center;margin:8px 0}}'
-    f'.lz-lbl{{font-size:11px;color:#555;margin-bottom:2px}}'
-    f'.lz-tot{{color:#0055A4;font-size:22px;font-weight:bold}}'
-    f'.lz-sub{{font-size:11px;color:#888;text-align:center;margin-top:3px}}'
-    f'.lz-tb{{width:100%;border-collapse:collapse;font-size:10px}}'
-    f'.lz-hd{{background:#e6eef7;font-weight:bold}}'
-    f'.lz-hd th{{padding:3px 5px;text-align:left}}'
-    f'.lz-ch td{{background:#0055A4;color:white;padding:3px 5px;font-weight:bold}}'
-    f'.lz-imp{{color:#888;font-style:italic}}'
-    f'td{{padding:2px 5px}}'
-    f'.lz-sb{{font-weight:600}}'
-    f'.lz-ft{{font-size:9px;color:#666;margin-top:4px}}'
-    f'.lz-hr{{margin:5px 0}}'
-    f'</style>'
-    f'<script>'
-    f'var _fg_ids={_fg_ids_str};var _names={_names_str};var _avgs={_avgs_str};var _pd=null;'
-    f'function _gPD(){{if(!_pd){{var el=document.getElementById("_pd_json");if(el)_pd=JSON.parse(el.textContent);}}return _pd;}}'
-    # _bPop usa template literals JS (backtick) + clases CSS → sin single-quote CSS = sin conflicto Python
-    f'function _bPop(key,cid){{'
-    f'var pd=_gPD();if(!pd||!pd[key]||!pd[key].can[cid])return "<div>Sin datos.</div>";'
-    f'var d=pd[key];var c=d.can[cid];var nm=_names[cid];'
-    f'var fmt=function(x){{return "$"+Math.round(x).toLocaleString("es-AR");}};'
-    f'var cov=Math.round(c.p/c.n*100);'
-    f'return `<div class=lz-w>`'
-    f'+`<h4 class=lz-h4>${{d.cad}}</h4>`'
-    f'+`<div class=lz-nfo><b>${{d.nom}}</b><br>${{d.bar?d.bar+" — ":""}}${{d.prv}}<br><span class=lz-bg>${{d.tip}}</span></div>`'
-    f'+"<hr class=lz-hr>"'
-    f'+`<div class=lz-cx><div class=lz-lbl>${{nm}}</div><span class=lz-tot>${{fmt(c.t)}}</span></div>`'
-    f'+`<div class=lz-sub>${{c.p}}/${{c.n}} productos propios (${{cov}}%)</div>`'
-    f'+"</div>";}}'
-    f'function _initEvt(){{var mp=window["{_map_var}"];if(!mp)return;'
-    f'mp.on("popupopen",function(e){{'
-    f'var el=e.popup.getElement().querySelector(".lz-pop");'
-    f'if(el&&el.getAttribute("data-built")!=="1"){{'
-    f'el.innerHTML=_bPop(el.getAttribute("data-key"),el.getAttribute("data-can"));'
-    f'el.setAttribute("data-built","1");e.popup.update();}}}});}}'
-    f'function switchCanasta(sel){{var mp=window["{_map_var}"];if(!mp)return;'
-    f'Object.keys(_fg_ids).forEach(function(k){{var fg=window[_fg_ids[k]];if(!fg)return;'
-    f'if(k===sel){{mp.addLayer(fg);}}else{{mp.removeLayer(fg);}}}});'
-    f'var avgEl=document.getElementById("info_avg");'
-    f'if(avgEl)avgEl.innerHTML="$"+_avgs[sel].toLocaleString("es-AR")+" ("+_names[sel]+")";apl();}}'
-    f'function apl(){{var p=document.getElementById("fp").value;var ca=document.getElementById("fca").value;'
-    f'document.querySelectorAll(".sucursal-marker").forEach(function(el){{'
-    f'var c=el.className.baseVal||el.className||"";'
-    f'var mp=(p==="all")||c.indexOf(p)>=0;'
-    f'var mc=(ca==="all")||c.indexOf(ca)>=0;'
-    f'el.style.display=(mp&&mc)?"":"none";}});}}'
-    f'setTimeout(function(){{'
-    f'var fc=document.getElementById("fcan"),sp=document.getElementById("fp"),fca=document.getElementById("fca"),btn=document.getElementById("fr");'
-    f'var def=Object.keys(_fg_ids)[0];'
-    f'_initEvt();switchCanasta(def);'
-    f'if(fc)fc.addEventListener("change",function(){{switchCanasta(this.value);}});'
-    f'if(sp)sp.addEventListener("change",apl);'
-    f'if(fca)fca.addEventListener("change",apl);'
-    f'if(btn)btn.addEventListener("click",function(){{'
-    f'if(fc){{fc.value=Object.keys(_fg_ids)[0];switchCanasta(fc.value);}}'
-    f'if(sp)sp.value="all";if(fca)fca.value="all";'
-    f'document.querySelectorAll(".sucursal-marker").forEach(e=>e.style.display="");}});'
-    f'}},1200);</script>'
-)
-m.get_root().html.add_child(folium.Element(filtros_h))
+    filtros_h = (
+        f'<div id="pf" style="position:fixed;bottom:25px;left:50px;width:280px;background:white;'
+        f'border:2px solid #0055A4;border-radius:8px;padding:12px 15px;font-family:Arial;z-index:9999;">'
+        f'<div style="color:#0055A4;font-size:13px;font-weight:bold;margin-bottom:8px;">🔍 Filtros</div>'
+        f'<label style="font-size:11px;color:#555;display:block;margin-top:4px;">Canasta:'
+        f'<select id="fcan" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">{_can_opts}</select></label>'
+        f'<label style="font-size:11px;color:#555;display:block;margin-top:6px;">Cadena:'
+        f'<select id="fca" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">'
+        f'<option value="all">Todas</option>{_cad_opts}</select></label>'
+        f'<label style="font-size:11px;color:#555;display:block;margin-top:6px;">Provincia:'
+        f'<select id="fp" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">'
+        f'<option value="all">Todas</option>{prov_opts}</select></label>'
+        f'<button id="fr" style="width:100%;margin-top:10px;padding:6px;background:#f0f0f0;'
+        f'border:1px solid #ccc;border-radius:4px;font-size:11px;cursor:pointer;">Restablecer</button></div>'
+        f'<style>'
+        f'.lz-w{{font-family:Arial;font-size:12px;width:420px;max-height:500px;overflow-y:auto}}'
+        f'.lz-h4{{margin:0;color:#0055A4}}'
+        f'.lz-nfo{{font-size:11px;color:#555;margin-bottom:5px}}'
+        f'.lz-bg{{background:#e6eef7;padding:2px 6px;border-radius:3px;font-size:10px}}'
+        f'.lz-cx{{text-align:center;margin:8px 0}}'
+        f'.lz-lbl{{font-size:11px;color:#555;margin-bottom:2px}}'
+        f'.lz-tot{{color:#0055A4;font-size:22px;font-weight:bold}}'
+        f'.lz-sub{{font-size:11px;color:#888;text-align:center;margin-top:3px}}'
+        f'.lz-tb{{width:100%;border-collapse:collapse;font-size:10px}}'
+        f'.lz-hd{{background:#e6eef7;font-weight:bold}}'
+        f'.lz-hd th{{padding:3px 5px;text-align:left}}'
+        f'.lz-ch td{{background:#0055A4;color:white;padding:3px 5px;font-weight:bold}}'
+        f'.lz-imp{{color:#888;font-style:italic}}'
+        f'td{{padding:2px 5px}}'
+        f'.lz-sb{{font-weight:600}}'
+        f'.lz-ft{{font-size:9px;color:#666;margin-top:4px}}'
+        f'.lz-hr{{margin:5px 0}}'
+        f'</style>'
+        f'<script>'
+        f'var _fg_ids={_fg_ids_str};var _names={_names_str};var _avgs={_avgs_str};var _pd=null;'
+        f'function _gPD(){{if(!_pd){{var el=document.getElementById("_pd_json");if(el)_pd=JSON.parse(el.textContent);}}return _pd;}}'
+        # _bPop usa template literals JS (backtick) + clases CSS → sin single-quote CSS = sin conflicto Python
+        f'function _bPop(key,cid){{'
+        f'var pd=_gPD();if(!pd||!pd[key]||!pd[key].can[cid])return "<div>Sin datos.</div>";'
+        f'var d=pd[key];var c=d.can[cid];var nm=_names[cid];'
+        f'var fmt=function(x){{return "$"+Math.round(x).toLocaleString("es-AR");}};'
+        f'var cov=Math.round(c.p/c.n*100);'
+        f'return `<div class=lz-w>`'
+        f'+`<h4 class=lz-h4>${{d.cad}}</h4>`'
+        f'+`<div class=lz-nfo><b>${{d.nom}}</b><br>${{d.bar?d.bar+" — ":""}}${{d.prv}}<br><span class=lz-bg>${{d.tip}}</span></div>`'
+        f'+"<hr class=lz-hr>"'
+        f'+`<div class=lz-cx><div class=lz-lbl>${{nm}}</div><span class=lz-tot>${{fmt(c.t)}}</span></div>`'
+        f'+`<div class=lz-sub>${{c.p}}/${{c.n}} productos propios (${{cov}}%)</div>`'
+        f'+"</div>";}}'
+        f'function _initEvt(){{var mp=window["{_map_var}"];if(!mp)return;'
+        f'mp.on("popupopen",function(e){{'
+        f'var el=e.popup.getElement().querySelector(".lz-pop");'
+        f'if(el&&el.getAttribute("data-built")!=="1"){{'
+        f'el.innerHTML=_bPop(el.getAttribute("data-key"),el.getAttribute("data-can"));'
+        f'el.setAttribute("data-built","1");e.popup.update();}}}});}}'
+        f'function switchCanasta(sel){{var mp=window["{_map_var}"];if(!mp)return;'
+        f'Object.keys(_fg_ids).forEach(function(k){{var fg=window[_fg_ids[k]];if(!fg)return;'
+        f'if(k===sel){{mp.addLayer(fg);}}else{{mp.removeLayer(fg);}}}});'
+        f'var avgEl=document.getElementById("info_avg");'
+        f'if(avgEl)avgEl.innerHTML="$"+_avgs[sel].toLocaleString("es-AR")+" ("+_names[sel]+")";apl();}}'
+        f'function apl(){{var p=document.getElementById("fp").value;var ca=document.getElementById("fca").value;'
+        f'document.querySelectorAll(".sucursal-marker").forEach(function(el){{'
+        f'var c=el.className.baseVal||el.className||"";'
+        f'var mp=(p==="all")||c.indexOf(p)>=0;'
+        f'var mc=(ca==="all")||c.indexOf(ca)>=0;'
+        f'el.style.display=(mp&&mc)?"":"none";}});}}'
+        f'setTimeout(function(){{'
+        f'var fc=document.getElementById("fcan"),sp=document.getElementById("fp"),fca=document.getElementById("fca"),btn=document.getElementById("fr");'
+        f'var def=Object.keys(_fg_ids)[0];'
+        f'_initEvt();switchCanasta(def);'
+        f'if(fc)fc.addEventListener("change",function(){{switchCanasta(this.value);}});'
+        f'if(sp)sp.addEventListener("change",apl);'
+        f'if(fca)fca.addEventListener("change",apl);'
+        f'if(btn)btn.addEventListener("click",function(){{'
+        f'if(fc){{fc.value=Object.keys(_fg_ids)[0];switchCanasta(fc.value);}}'
+        f'if(sp)sp.value="all";if(fca)fca.value="all";'
+        f'document.querySelectorAll(".sucursal-marker").forEach(e=>e.style.display="");}});'
+        f'}},1200);</script>'
+    )
+    m.get_root().html.add_child(folium.Element(filtros_h))
 
-out_map = OUTPUT_DIR / f'mapa_interactivo_{MES}.html'
-m.save(str(out_map))
-print(f'Mapa guardado: {out_map.name} ({len(CANASTAS_ACTIVAS)} canastas · {len(_cgf_ref):,} sucs)')"""))
+    out_map = OUTPUT_DIR / f'mapa_interactivo_{MES}{_SFX}.html'
+    m.save(str(out_map))
+    print(f'Mapa [{_TIT}] guardado: {out_map.name} ({len(CANASTAS_ACTIVAS)} canastas · {len(_cgf_ref):,} sucs)')"""))
 
 # ── CELL 18 — CABA RANKINGS (per-canasta) ─────────────────────────────────────
 cells.append(cell_code("""\
@@ -1621,44 +1623,44 @@ def det_barrio(lat, lon):
 
 def fmtb(x): return f'${x:,.0f}'.replace(',','.')
 
+# Dos rankings por canasta: analisis MEDIANA y PROMEDIO (outliers fuera).
+_MEDIDAS18 = [('mediana','canasta_total','median'), ('promedio','canasta_total_prom',_pmean)]
 for _col_id in CANASTAS_ACTIVAS:
     _name  = CANASTA_NAMES[_col_id]
     _cgf   = canasta_geo_dict[_col_id]
     _caba  = _cgf[_cgf['PROVINCIA_NORM'] == 'CABA'].copy()
     if len(_caba) == 0:
         print(f'  [{_name}] Sin sucursales en CABA'); continue
-
     _caba['barrio'] = _caba.apply(
         lambda r: det_barrio(r['sucursales_latitud'], r['sucursales_longitud']), axis=1)
-    _rk_b = (_caba[_caba['barrio'] != 'Sin clasificar']
-             .groupby('barrio')
-             .agg(n_sucs=('canasta_total','count'),
-                  promedio=('canasta_total','mean'),
-                  mediana=('canasta_total','median'))
-             .round(0).sort_values('promedio'))
-    _rk_b_fil = _rk_b[_rk_b['n_sucs'] >= 2]
-    _pc = _caba['canasta_total'].mean()
-    _pp = _cgf['canasta_total'].mean()
+    for _TIT, _VCOL, _AGG in _MEDIDAS18:
+        _rk_b = (_caba[_caba['barrio'] != 'Sin clasificar']
+                 .groupby('barrio')
+                 .agg(n_sucs=(_VCOL,'count'), valor=(_VCOL,_AGG))
+                 .round(0).sort_values('valor'))
+        _rk_b_fil = _rk_b[_rk_b['n_sucs'] >= 2]
+        _pc = (_caba[_VCOL].median() if _TIT == 'mediana' else _pmean(_caba[_VCOL]))
+        _pp = (_cgf[_VCOL].median()  if _TIT == 'mediana' else _pmean(_cgf[_VCOL]))
 
-    print(f'\\n{"="*78}')
-    print(f'  RANKING BARRIOS CABA [{_name.upper()}] — {NOMBRE_MES_TITLE}')
-    print(f'{"="*78}')
-    print(f'  {"#":<3} {"Barrio":<22} {"Sucs.":<7} {"Promedio":<13} {"vs CABA":<10} {"vs Pais"}')
-    print(f'  {"-"*70}')
-    for i, (b, r) in enumerate(_rk_b_fil.iterrows(), 1):
-        vc = (r["promedio"]/max(_pc,1)-1)*100
-        vp = (r["promedio"]/max(_pp,1)-1)*100
-        print(f'  {i:<3} {b:<22} {int(r["n_sucs"]):<7} {fmtb(r["promedio"]):<13} {vc:+.2f}%  {vp:+.2f}%')
-    print(f'  {"-"*70}')
-    print(f'  Promedio CABA: {fmtb(_pc)}   Promedio pais: {fmtb(_pp)}')
-    _sin = set(BARRIOS_BBOX.keys()) - set(_rk_b.index)
-    if _sin:
-        print(f'  Sin sucursales ({len(_sin)}): {", ".join(sorted(_sin))}')"""))
+        print(f'\\n{"="*78}')
+        print(f'  RANKING BARRIOS CABA [{_name.upper()}/{_TIT}] — {NOMBRE_MES_TITLE}')
+        print(f'{"="*78}')
+        print(f'  {"#":<3} {"Barrio":<22} {"Sucs.":<7} {"Valor":<13} {"vs CABA":<10} {"vs Pais"}')
+        print(f'  {"-"*70}')
+        for i, (b, r) in enumerate(_rk_b_fil.iterrows(), 1):
+            vc = (r["valor"]/max(_pc,1)-1)*100
+            vp = (r["valor"]/max(_pp,1)-1)*100
+            print(f'  {i:<3} {b:<22} {int(r["n_sucs"]):<7} {fmtb(r["valor"]):<13} {vc:+.2f}%  {vp:+.2f}%')
+        print(f'  {"-"*70}')
+        print(f'  [{_TIT}] Promedio CABA: {fmtb(_pc)}   Promedio pais: {fmtb(_pp)}')
+        _sin = set(BARRIOS_BBOX.keys()) - set(_rk_b.index)
+        if _sin:
+            print(f'  Sin sucursales ({len(_sin)}): {", ".join(sorted(_sin))}')"""))
 
 # ── CELL 19 — EXCEL EXPORT (multi-canasta) ────────────────────────────────────
 cells.append(cell_code("""\
 # ============================================================
-# CELDA 19 — Exportación Excel multi-canasta
+# CELDA 19 — Exportación Excel multi-canasta (MEDIANA y PROMEDIO, por duplicado)
 # ============================================================
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
@@ -1677,9 +1679,9 @@ def auto_widths(ws):
     for ci in range(1, ws.max_column+1):
         cl  = get_column_letter(ci)
         hdr = str(ws.cell(1,ci).value or '').lower()
-        w   = 28 if any(x in hdr for x in ('nombre','provincia','cadena','barrio')) else (42 if 'desc' in hdr else 14)
+        w   = 28 if any(x in hdr for x in ('nombre','provincia','cadena','barrio','sucursal','localidad')) else (42 if 'desc' in hdr else 14)
         ws.column_dimensions[cl].width = w
-        if any(x in hdr for x in ('canasta','precio','ipc','costo','promedio','mediana')):
+        if any(x in hdr for x in ('canasta','precio','ipc','costo','promedio','mediana','prom')):
             for row in ws.iter_rows(min_row=2, max_row=ws.max_row, min_col=ci, max_col=ci):
                 for cell in row: cell.number_format = '#,##0.00'
         elif '%' in hdr:
@@ -1689,61 +1691,63 @@ def auto_widths(ws):
 out_xls = OUTPUT_DIR / f'canasta_analisis_{ULTIMO_MES}.xlsx'
 with pd.ExcelWriter(out_xls, engine='openpyxl') as writer:
 
-    # ── Hoja Evolucion_IPC: todas las canastas + IPC en una tabla ──────────
+    # ── Hoja Evolucion_IPC: todas las canastas + IPC (mediana y promedio) ──────
     _ipc_base = ipc[['mes','ipc_general','ipc_general_var_%',
                       'ipc_alimentos','ipc_alimentos_var_%']].copy()
     _evo = _ipc_base
     for _col_id in CANASTAS_ACTIVAS:
         if len(serie_nac_dict[_col_id]) == 0: continue
         _sn = serie_nac_dict[_col_id][['mes','canasta_nacional_ponderada','variacion_mensual_%',
-                                       'canasta_nacional_ponderada_media','variacion_mensual_media_%']].copy()
+                                       'canasta_nacional_ponderada_prom','variacion_mensual_prom_%']].copy()
         _n  = CANASTA_SHORT[_col_id]
         _sn = _sn.rename(columns={
-            'canasta_nacional_ponderada':       f'canasta_{_n}',
-            'variacion_mensual_%':              f'var_{_n}_%',
-            'canasta_nacional_ponderada_media': f'canasta_{_n}_media',
-            'variacion_mensual_media_%':        f'var_{_n}_media_%'
+            'canasta_nacional_ponderada':      f'canasta_{_n}',
+            'variacion_mensual_%':             f'var_{_n}_%',
+            'canasta_nacional_ponderada_prom': f'canasta_{_n}_prom',
+            'variacion_mensual_prom_%':        f'var_{_n}_prom_%'
         })
         _evo = _evo.merge(_sn, on='mes', how='outer')
     _evo = _evo.sort_values('mes').reset_index(drop=True)
     _evo.to_excel(writer, sheet_name='Evolucion_IPC', index=False)
 
-    # ── Hoja por canasta: Provincias y Ranking ──────────────────────────────
+    # ── Hoja por canasta: Provincias, Ranking y Sucursales ──────────────────────
     for _col_id in CANASTAS_ACTIVAS:
         _name  = CANASTA_NAMES[_col_id]
         _short = CANASTA_SHORT[_col_id]
         _spv   = serie_prov_dict[_col_id].copy()
-        _prom  = prom_nac_dict[_col_id]
-        _prom_media = prom_nac_media_dict[_col_id]
-        _spv['vs_promedio_%']       = ((_spv['canasta_total'] / _prom) - 1) * 100
-        _spv['vs_promedio_media_%'] = ((_spv['canasta_total_media'] / _prom_media) - 1) * 100
+        _prom      = prom_nac_dict[_col_id]
+        _prom_prom = prom_nac_prom_dict[_col_id]
+        _spv['vs_promedio_%']      = ((_spv['canasta_total'] / _prom) - 1) * 100
+        _spv['vs_promedio_prom_%'] = ((_spv['canasta_total_prom'] / _prom_prom) - 1) * 100
         _spv = _spv[['mes','provincia','canasta_total','vs_promedio_%',
-                     'canasta_total_media','vs_promedio_media_%']]
+                     'canasta_total_prom','vs_promedio_prom_%']]
         _spv.sort_values('canasta_total').to_excel(
             writer, sheet_name=f'Prov_{_short}', index=False)
 
+        # Ranking por cadena: MEDIANA (mediana por cadena) y PROMEDIO (_pmean por cadena)
         _cgf = canasta_geo_dict[_col_id]
         _rk  = (_cgf.groupby('cadena')
                 .agg(n_sucursales=('canasta_total','count'),
-                     canasta_promedio=('canasta_total','mean'),
-                     canasta_mediana=('canasta_total','median'))
-                .round(0).reset_index()
-                .sort_values('canasta_promedio', ascending=False))
-        _rk['vs_promedio_%'] = ((_rk['canasta_promedio'] / _cgf['canasta_total'].mean()) - 1) * 100
-        _rk['vs_mediana_%']  = ((_rk['canasta_mediana'] / _cgf['canasta_total'].median()) - 1) * 100
-        _rk = _rk[['cadena','n_sucursales','canasta_promedio','vs_promedio_%',
-                   'canasta_mediana','vs_mediana_%']]
+                     canasta_mediana=('canasta_total','median'),
+                     canasta_prom=('canasta_total_prom', _pmean))
+                .reset_index())
+        _rk['canasta_mediana'] = _rk['canasta_mediana'].round(0)
+        _rk['canasta_prom']    = _rk['canasta_prom'].round(0)
+        _rk = _rk.sort_values('canasta_mediana', ascending=False)
+        _rk['vs_mediana_%'] = ((_rk['canasta_mediana'] / _cgf['canasta_total'].median()) - 1) * 100
+        _rk['vs_prom_%']    = ((_rk['canasta_prom'] / _pmean(_cgf['canasta_total_prom'])) - 1) * 100
+        _rk = _rk[['cadena','n_sucursales','canasta_mediana','vs_mediana_%','canasta_prom','vs_prom_%']]
         _rk.to_excel(writer, sheet_name=f'Ranking_{_short}', index=False)
 
         _suc_exp = _cgf[[
             'id_comercio','id_bandera','id_sucursal','cadena','PROVINCIA_NORM',
             'sucursales_nombre','sucursales_localidad','sucursales_barrio',
             'sucursales_latitud','sucursales_longitud','sucursales_tipo',
-            'canasta_total','productos_propios'
+            'canasta_total','canasta_total_prom','productos_propios'
         ]].sort_values(['PROVINCIA_NORM','cadena','canasta_total']).copy()
         _suc_exp.to_excel(writer, sheet_name=f'Sucs_{_short}', index=False)
 
-    # ── Hoja Serie_precios: precio mediano por canasta x mes x producto ─────
+    # ── Hoja Serie_precios: precio mediano y promedio por canasta x mes x producto ─
     _sp_rows = []
     for _col_id, _canasta in CANASTAS.items():
         _eans = set(_canasta.keys())
@@ -1753,64 +1757,70 @@ with pd.ExcelWriter(out_xls, engine='openpyxl') as writer:
         _dh['categoria']    = _dh['ean_norm'].map(lambda e, c=_canasta: c.get(e,('',0,'?'))[2])
         _dh['qty']              = _dh['ean_norm'].map(lambda e, c=_canasta: c.get(e,('',0,''))[1])
         _dh['costo_item']       = _dh['precio_mediano'] * _dh['qty']
-        _dh['costo_item_media'] = _dh['precio_medio']   * _dh['qty']
+        _dh['costo_item_prom']  = _dh['precio_medio']   * _dh['qty']
         _dh['canasta_id']   = _col_id
         _dh['canasta_name'] = CANASTA_NAMES[_col_id]
         _sp_rows.append(_dh[['canasta_id','canasta_name','anio_mes',
                               'id_producto','descripcion','categoria',
                               'qty','precio_mediano','costo_item',
-                              'precio_medio','costo_item_media']])
+                              'precio_medio','costo_item_prom']])
     if _sp_rows:
         _sp_all = pd.concat(_sp_rows, ignore_index=True).sort_values(
             ['canasta_id','id_producto','anio_mes']).reset_index(drop=True)
-        _sp_all = _sp_all.rename(columns={'anio_mes':'mes'})
+        _sp_all = _sp_all.rename(columns={'anio_mes':'mes','precio_medio':'precio_prom'})
         _sp_all.to_excel(writer, sheet_name='Serie_precios', index=False)
 
     # ── Hojas de detalle geografico (canasta MEDIA) — belgrano, Pinamar, costa, CABA ──
-    # Se arman con la MISMA fuente que la hoja Sucs_Media (canasta_geo_dict['cantidad_03']),
-    # geolocalizando cada sucursal por lat/lon (no por el campo localidad, poco fiable).
+    # MISMA fuente que Sucs_Media. Cada hoja trae canasta_mediana y canasta_prom
+    # (promedio con outliers fuera), geolocalizando por lat/lon.
     _MID = 'cantidad_03'
     if _MID in canasta_geo_dict:
         _cgm    = canasta_geo_dict[_MID]
-        _pais_m = prom_nac_dict[_MID]   # promedio pais (ponderado por poblacion) = 'cuadro'
+        _pais_m = prom_nac_dict[_MID]        # cuadro pais — mediana
+        _pais_p = prom_nac_prom_dict[_MID]   # cuadro pais — promedio
 
-        # ── Barrios de CABA por lat/lon (reusa det_barrio / BARRIOS_BBOX de CELDA 18) ──
         _cgm_caba = _cgm[_cgm['PROVINCIA_NORM'] == 'CABA'].copy()
         _cgm_caba['barrio'] = _cgm_caba.apply(
             lambda r: det_barrio(r['sucursales_latitud'], r['sucursales_longitud']), axis=1)
 
-        # Hoja 'belgrano': cadenas presentes en Belgrano (cadena, n_sucursales, canasta_promedio)
+        # Hoja 'belgrano'
         _bel = _cgm_caba[_cgm_caba['barrio'] == 'Belgrano']
         if len(_bel):
             _bel_g = (_bel.groupby('cadena')
                       .agg(n_sucursales=('canasta_total','count'),
-                           canasta_promedio=('canasta_total','mean'))
-                      .reset_index().sort_values('canasta_promedio'))
-            _bel_g['canasta_promedio'] = _bel_g['canasta_promedio'].round(0)
+                           canasta_mediana=('canasta_total','median'),
+                           canasta_prom=('canasta_total_prom', _pmean))
+                      .reset_index().sort_values('canasta_mediana'))
+            _bel_g['canasta_mediana'] = _bel_g['canasta_mediana'].round(0)
+            _bel_g['canasta_prom']    = _bel_g['canasta_prom'].round(0)
             _bel_g = pd.concat([_bel_g, pd.DataFrame([{
-                'cadena': 'Promedio Belgrano',
+                'cadena': 'Total Belgrano',
                 'n_sucursales': int(_bel_g['n_sucursales'].sum()),
-                'canasta_promedio': round(_bel['canasta_total'].mean(), 0)}])],
+                'canasta_mediana': round(_bel['canasta_total'].median(), 0),
+                'canasta_prom': round(_pmean(_bel['canasta_total_prom']), 0)}])],
                 ignore_index=True)
             _bel_g.to_excel(writer, sheet_name='belgrano', index=False)
 
-        # Hoja 'CABA': ranking de barrios (barrio, n_sucursales, canasta_promedio), n>=2
+        # Hoja 'CABA'
         _caba_rk = (_cgm_caba[_cgm_caba['barrio'] != 'Sin clasificar']
                     .groupby('barrio')
                     .agg(n_sucursales=('canasta_total','count'),
-                         canasta_promedio=('canasta_total','mean'))
+                         canasta_mediana=('canasta_total','median'),
+                         canasta_prom=('canasta_total_prom', _pmean))
                     .reset_index())
         _caba_rk = _caba_rk[_caba_rk['n_sucursales'] >= 2].sort_values(
-            'canasta_promedio', ascending=False)
-        _caba_rk['canasta_promedio'] = _caba_rk['canasta_promedio'].round(0)
+            'canasta_mediana', ascending=False)
+        _caba_rk['canasta_mediana'] = _caba_rk['canasta_mediana'].round(0)
+        _caba_rk['canasta_prom']    = _caba_rk['canasta_prom'].round(0)
         if len(_caba_rk):
-            _prom_caba_x = _cgm_caba['canasta_total'].mean()
             _caba_rk = pd.concat([_caba_rk, pd.DataFrame([
                 {'barrio': 'Promedio CABA',
                  'n_sucursales': int(_caba_rk['n_sucursales'].sum()),
-                 'canasta_promedio': round(_prom_caba_x, 0)},
+                 'canasta_mediana': round(_cgm_caba['canasta_total'].median(), 0),
+                 'canasta_prom': round(_pmean(_cgm_caba['canasta_total_prom']), 0)},
                 {'barrio': 'Promedio pais', 'n_sucursales': '',
-                 'canasta_promedio': round(_pais_m, 0)}])], ignore_index=True)
+                 'canasta_mediana': round(_pais_m, 0),
+                 'canasta_prom': round(_pais_p, 0)}])], ignore_index=True)
             _caba_rk.to_excel(writer, sheet_name='CABA', index=False)
 
         # ── Localidades de la Costa Atlantica bonaerense por lat/lon ──────────────
@@ -1836,37 +1846,44 @@ with pd.ExcelWriter(out_xls, engine='openpyxl') as writer:
         _cgm_ba['loc_costa'] = _cgm_ba.apply(
             lambda r: _det_costa(r['sucursales_latitud'], r['sucursales_longitud']), axis=1)
 
-        # Hoja 'Pinamar': una fila por sucursal (cadena, sucursal, canasta)
+        # Hoja 'Pinamar': una fila por sucursal
         _pin = _cgm_ba[_cgm_ba['loc_costa'] == 'Pinamar']
         if len(_pin):
-            _pin_out = (_pin[['cadena','sucursales_nombre','canasta_total']]
+            _pin_out = (_pin[['cadena','sucursales_nombre','canasta_total','canasta_total_prom']]
                         .rename(columns={'sucursales_nombre':'sucursal',
-                                         'canasta_total':'canasta'})
-                        .sort_values('canasta'))
-            _pin_out['canasta'] = _pin_out['canasta'].round(0)
+                                         'canasta_total':'canasta_mediana',
+                                         'canasta_total_prom':'canasta_prom'})
+                        .sort_values('canasta_mediana'))
+            _pin_out['canasta_mediana'] = _pin_out['canasta_mediana'].round(0)
+            _pin_out['canasta_prom']    = _pin_out['canasta_prom'].round(0)
             _pin_out = pd.concat([_pin_out, pd.DataFrame([{
-                'cadena': 'Promedio Pinamar', 'sucursal': '',
-                'canasta': round(_pin['canasta_total'].mean(), 0)}])],
+                'cadena': 'Total Pinamar', 'sucursal': '',
+                'canasta_mediana': round(_pin['canasta_total'].median(), 0),
+                'canasta_prom': round(_pmean(_pin['canasta_total_prom']), 0)}])],
                 ignore_index=True)
             _pin_out.to_excel(writer, sheet_name='Pinamar', index=False)
 
-        # Hoja 'costa': ranking de localidades (localidad, n_sucursales, canasta_promedio, vs_pais_%)
+        # Hoja 'costa': ranking de localidades
         _costa = _cgm_ba[_cgm_ba['loc_costa'] != 'Sin clasificar']
         if len(_costa):
             _costa_g = (_costa.groupby('loc_costa')
                         .agg(n_sucursales=('canasta_total','count'),
-                             canasta_promedio=('canasta_total','mean'))
+                             canasta_mediana=('canasta_total','median'),
+                             canasta_prom=('canasta_total_prom', _pmean))
                         .reset_index().rename(columns={'loc_costa':'localidad'}))
-            _costa_g['canasta_promedio'] = _costa_g['canasta_promedio'].round(0)
-            _costa_g['vs_pais_%'] = (_costa_g['canasta_promedio'] / _pais_m - 1) * 100
-            _costa_g = _costa_g.sort_values('canasta_promedio')
-            _costa_prom = _costa['canasta_total'].mean()
+            _costa_g['canasta_mediana'] = _costa_g['canasta_mediana'].round(0)
+            _costa_g['canasta_prom']    = _costa_g['canasta_prom'].round(0)
+            _costa_g['vs_pais_%']      = (_costa_g['canasta_mediana'] / _pais_m - 1) * 100
+            _costa_g['vs_pais_prom_%'] = (_costa_g['canasta_prom'] / _pais_p - 1) * 100
+            _costa_g = _costa_g.sort_values('canasta_mediana')
             _costa_g = pd.concat([_costa_g, pd.DataFrame([{
-                'localidad': 'Promedio Costa Atlantica',
+                'localidad': 'Total Costa Atlantica',
                 'n_sucursales': int(_costa_g['n_sucursales'].sum()),
-                'canasta_promedio': round(_costa_prom, 0),
-                'vs_pais_%': (_costa_prom / _pais_m - 1) * 100}])], ignore_index=True)
-            _costa_g = _costa_g[['localidad','n_sucursales','canasta_promedio','vs_pais_%']]
+                'canasta_mediana': round(_costa['canasta_total'].median(), 0),
+                'canasta_prom': round(_pmean(_costa['canasta_total_prom']), 0),
+                'vs_pais_%': (_costa['canasta_total'].median() / _pais_m - 1) * 100,
+                'vs_pais_prom_%': (_pmean(_costa['canasta_total_prom']) / _pais_p - 1) * 100}])], ignore_index=True)
+            _costa_g = _costa_g[['localidad','n_sucursales','canasta_mediana','vs_pais_%','canasta_prom','vs_pais_prom_%']]
             _costa_g.to_excel(writer, sheet_name='costa', index=False)
 
     # ── Formato ──────────────────────────────────────────────────────────────
@@ -1884,9 +1901,10 @@ for _col_id in CANASTAS_ACTIVAS:
     _name = CANASTA_NAMES[_col_id]
     _cgf  = canasta_geo_dict[_col_id]
     _prom = prom_nac_dict[_col_id]
+    _promp = prom_nac_prom_dict[_col_id]
     _sn   = serie_nac_dict[_col_id]
     _rng  = f'{_sn["mes"].min()} -> {_sn["mes"].max()}' if len(_sn) > 0 else 'sin historia'
-    print(f'  [{_name}] {len(_cgf):,} sucs | Promedio: ${_prom:,.0f} | Serie: {_rng}')
+    print(f'  [{_name}] {len(_cgf):,} sucs | Mediana: ${_prom:,.0f} | Promedio: ${_promp:,.0f} | Serie: {_rng}')
 print('='*65)
 if MES_PARCIAL:
     print(f'\\n⚠️  {NOMBRE_MES_TITLE}: MES PARCIAL ({DIAS_CARGADOS}/{DIAS_MES} días).')
@@ -1914,14 +1932,14 @@ _POP_ID   = 'cantidad_02'
 
 # ── 1. Valores por canasta ────────────────────────────────────────────────────
 _vals = {c: prom_nac_dict[c] for c in CANASTAS_ACTIVAS}
-_vals_media = {c: prom_nac_media_dict[c] for c in CANASTAS_ACTIVAS}
+_vals_prom = {c: prom_nac_prom_dict[c] for c in CANASTAS_ACTIVAS}
 _vars = {}
-_vars_media = {}
+_vars_prom = {}
 for c in CANASTAS_ACTIVAS:
     _sn = serie_nac_dict[c]
     if len(_sn) > 1:
         _vars[c] = _sn['variacion_mensual_%'].iloc[-1]
-        _vars_media[c] = _sn['variacion_mensual_media_%'].iloc[-1]
+        _vars_prom[c] = _sn['variacion_mensual_prom_%'].iloc[-1]
 
 _sorted_ids = sorted(CANASTAS_ACTIVAS, key=lambda c: _vals[c])
 _min_id, _max_id = _sorted_ids[0], _sorted_ids[-1]
@@ -1930,7 +1948,7 @@ _brecha_pct = _brecha_abs / _vals[_min_id] * 100
 
 # ── 2. Análisis provincial (canasta media) ────────────────────────────────────
 _v_media = _vals[_MEDIA_ID]
-_v_media_media = _vals_media[_MEDIA_ID]
+_v_media_prom = _vals_prom[_MEDIA_ID]
 _spv = serie_prov_dict[_MEDIA_ID].copy()
 _spv['vs_%'] = (_spv['canasta_total'] / _v_media - 1) * 100
 _prov_min = _spv.loc[_spv['canasta_total'].idxmin()]
@@ -2116,15 +2134,15 @@ try:
     # Portada
     _rows_doc.append(['Portada', 'Mes', NOMBRE_MES_TITLE, NOMBRE_MES_TITLE])
     _rows_doc.append(['Portada', 'Canasta media valor', _ar(_v_media), round(_v_media, 0)])
-    _rows_doc.append(['Portada', 'Canasta media valor (media)', _ar(_v_media_media), round(_v_media_media, 0)])
+    _rows_doc.append(['Portada', 'Canasta media valor (prom)', _ar(_v_media_prom), round(_v_media_prom, 0)])
     _rows_doc.append(['Portada', 'Canasta media var.mensual', _pp(_vars.get(_MEDIA_ID, 0)), round(_vars.get(_MEDIA_ID, 0), 2)])
     # Canastas (valor y var.mensual: MEDIANA y su gemela MEDIA recortada)
     for c in _sorted_ids:
         _nm = CANASTA_NAMES[c]
         _rows_doc.append(['Canastas', f'{_nm} — valor', _ar(_vals[c]), round(_vals[c], 0)])
-        _rows_doc.append(['Canastas', f'{_nm} — valor (media)', _ar(_vals_media[c]), round(_vals_media[c], 0)])
+        _rows_doc.append(['Canastas', f'{_nm} — valor (prom)', _ar(_vals_prom[c]), round(_vals_prom[c], 0)])
         _rows_doc.append(['Canastas', f'{_nm} — var.mensual', _pp(_vars.get(c, 0)), round(_vars.get(c, 0), 2)])
-        _rows_doc.append(['Canastas', f'{_nm} — var.mensual (media)', _pp(_vars_media.get(c, 0)), round(_vars_media.get(c, 0), 2)])
+        _rows_doc.append(['Canastas', f'{_nm} — var.mensual (prom)', _pp(_vars_prom.get(c, 0)), round(_vars_prom.get(c, 0), 2)])
     _rows_doc.append(['Canastas', 'Brecha absoluta', _ar(_brecha_abs), round(_brecha_abs, 0)])
     _rows_doc.append(['Canastas', 'Brecha relativa (%)', f'{_brecha_pct:.1f}%', round(_brecha_pct, 1)])
     # Provincias

@@ -6,7 +6,28 @@ Autor: Santiago Riverti — investigador independiente
 
 ---
 
-## 🟢 ESTADO ACTUAL / HANDOFF [2026-07-07]
+## 🟢 ESTADO ACTUAL / HANDOFF [2026-08-22]
+
+**Ahora hay 6 herramientas (nb01–nb06).** Se agregó **Notebook 06 — Brecha celíaca (TACC vs sin-TACC)**. Método FINAL (evolucionó en 3 runs reales, ver sección "Notebook 06"): **brecha INTRA-SUCURSAL por tipo**, con **listas amplias de candidatos** por tipo/lado (precargadas en la CELDA 1), precio normalizado a **$/100g**, y el **output clave = brecha POR TIPO** (`Brecha_tipo`). Hallazgo confirmado con datos reales: la prima celíaca sobre productos TACC-sustituibles es **grande** ($/100g: galletitas ~+100/200%, pan rallado ~+300%), muy por encima del ~9% de la canasta Celíaca Media completa (que "maquilla" al promediar productos naturalmente sin gluten). Doc completo: `docs/BRECHA_CELIACA.md`.
+
+**Cambio grande** (misma fecha): nb02 y nb05 ahora generan TODO por duplicado — análisis **MEDIANA** (base, sin sufijo) y análisis **PROMEDIO** (sufijo `_prom`, con outliers fuera). Aplica a: gráficos vs IPC, mapas coropléticos, mapa Folium (**2 HTML**: uno mediana + uno `_prom`), rankings de cadenas, tablas LaTeX (2 `.tex` por canasta/producto), y todas las hojas/columnas del Excel. Detalle completo en la sección **"Feature: análisis MEDIANA + PROMEDIO por duplicado [2026-08-21]"** más abajo.
+
+**Segundo cambio clave**: el precio por sucursal del mes reportado ahora se calcula sobre **TODOS los días del mes** (mediana y promedio), antes era **solo el primer día** (`drop_duplicates keep='first'`). Es lo pedido (más representativo del mes).
+
+**Estado**: commiteado + pusheado a `main`. Ambos generadores regeneran su `.ipynb`; **21/20 celdas compilan** y pasan un **test end-to-end sintético** (celdas 8→20 ejecutadas de verdad con matplotlib/folium/openpyxl: gráficos, 2 mapas Folium, Excel con columnas mediana+prom, hojas geográficas). Validado también el `_calc` de la CELDA 7 (outlier 100x removido del promedio).
+
+**⚠️ Los NIVELES medianos del cuadro cambian respecto de meses previos**: antes el precio por sucursal era el del PRIMER día; ahora es la mediana sobre todos los días. El "nivel" mediano de julio 2026 en adelante NO es comparable 1:1 con informes viejos calculados con el método del primer día.
+
+### Pendientes inmediatos
+1. **nb06 — correr con las listas amplias y vetar cobertura**: la última versión cambió los EANs de `TIPOS`, así que el **caché diario se invalida** (nombre por hash de EANs) → la próxima corrida re-lee los ~30 meses una vez (~44 min; después queda cacheado). Cuando corra, revisar el print/hoja **`Cobertura`** (sucursales con TACC / sin-TACC / AMBOS por tipo) y **`Brecha_tipo`** ($/100g); reemplazar EANs de baja cobertura o brecha rara. Objetivo: cuadro por tipo limpio para los investigadores.
+2. **nb02/nb05 — ✅ ya corridos en Colab (julio 2026)**: media y mediana coherentes en `.tex` y Excel. Bug de LaTeX del encabezado de canasta (`\\` duplicado) **RESUELTO** (f-string). Queda validar meses nuevos.
+3. **Caché**: al abrir en Colab se reconstruye solo (nb02/nb05: `hist_union_..._v2m.parquet`; nb06: `brecha_dia_..._v1.parquet`). Los `.parquet` viejos/huérfanos se pueden borrar de `output_*/_cache`.
+4. **Mapa GitHub Pages**: nb02/nb05 generan 2 HTML (`mapa_interactivo_MMAAAA.html` mediana y `..._prom.html`). Elegir cuál subir a `mapa_precios_minoristas`.
+5. **Seguridad**: rotar el PAT de GitHub (expuesto en sesiones jun/jul, nunca hizo falta usarlo — push con credenciales cacheadas).
+
+---
+
+## 🟡 HANDOFF ANTERIOR [2026-07-07]
 
 Proyecto en producción, **5 herramientas** (nb01–nb05). Repo local y `origin/main` **sincronizados**, HEAD = `d8fcfdb`. Sin cambios pendientes de commitear (solo quedan sin trackear, a propósito, `notebooks/out.txt`/`out2.txt` — dumps de debug inofensivos, no son output de ningún notebook real).
 
@@ -28,26 +49,66 @@ Detalle completo de cada punto en las secciones fechadas más abajo.
 
 ---
 
-## Feature: columnas MEDIA (recortada 1%) junto a MEDIANA en los Excel de nb02 y nb05 [2026-08-20]
+## Notebook 06 — Brecha celíaca (TACC vs sin-TACC) [2026-08-21]
 
-Pedido: que los Excel exportados (`canasta_analisis_YYYY-MM.xlsx` y `productos_analisis_YYYY-MM.xlsx`) incluyan los análisis con **precio medio Y mediano** en paralelo. Alcance elegido por el usuario: **serie + cuadro** (NO gráficos, NO mapas, NO hojas geográficas), **columnas gemelas** (no hojas separadas), media **recortada al 1%**.
+Herramienta nueva (`notebooks/gen_nb06.py` → `06_evolucion_brecha_celiaca.ipynb`, 12 celdas). **Ahora hay 6 herramientas** (nb01–nb06). Pedido: seguir la evolución **diaria/semanal/mensual** de la **brecha** entre una canasta con TACC (base) y su equivalente sin-TACC (celíaca).
 
-**Concepto clave — la mediana↔media vive en 2 niveles:**
-- **Serie temporal** (CELDA 9 `_leer_mes_hist` → `serie_nac_dict`): antes solo `precio_mediano` (mediana nacional de todos los puntos sucursal×día por EAN). Ahora también `precio_medio`.
-- **Cuadro del mes** (CELDA 8 → `serie_prov_dict`/`prom_nac_dict`): mediana provincial + promedio ponderado por población. Ahora además la media recortada provincial y `prom_nac_media_dict`.
+**Decisiones metodológicas (del diálogo con Fernando/Andrés + respuestas del usuario):**
+- **Solo tipos con dicotomía celíaca** (fideos, galletitas, pan rallado, harina/premezcla, caldo, almidón…). Nada de limpieza/higiene/otros alimentos: la brecha se reporta sobre esa canasta acotada (evita maquillarla).
+- **2–3 EANs representativos por lado y por tipo, promediados** ("LOS representativos", no "EL"): precio del tipo en una sucursal/día = promedio de los representativos presentes → robusto a faltantes.
+- **Brecha POOLED por grupo** (⚠️ CORREGIDO tras el primer run real): la brecha intra-sucursal-diaria da **0 obs** porque los sin-TACC tienen baja cobertura (con la plantilla real: 23/30 EANs con datos pero 0 pares TACC+sin-TACC en la misma sucursal el mismo día para ≥3 tipos). Se cambió a **pooled por grupo** (nacional/provincia/cadena/localidad): por tipo se toma el precio TACC y el sin-TACC sobre las sucursales del grupo que ofrecen cada lado, y se arma la canasta base/celíaca. Robusto a la baja cobertura; comparable entre grupos. Se agregó una hoja `Cobertura` (diagnóstico: sucursales con TACC / sin-TACC / ambos por tipo) y una brecha **intra-sucursal por mes** best-effort (`Brecha_sucursal`). El usuario también pidió el **detalle intra-sucursal de cada producto** (hoja `Detalle_producto`: precio por sucursal × EAN del último mes).
+- **MÉTODO VIGENTE = brecha INTRA-SUCURSAL por tipo, listas amplias, $/100g** (evolucionó en 3 runs reales): 1er run condición estricta (ambos lados misma sucursal mismo día ≥3 tipos) → 0 obs por baja cobertura sin-TACC; 2do intento pooled por grupo → daba +237% por presentaciones distintas y EANs espurios; **versión final** (lo que pidió el usuario): en cada sucursal, por tipo, se usa el precio $/100g de LOS candidatos que la sucursal tenga (mediana), y si tiene ambos lados se calcula la brecha del tipo INTRA-SUCURSAL. **Cambios**: (a) normalización `$/100g` (presentación del maestro → gramos, en CELDA 3; `EAN_GRAMS` CELDA 4; `precio_100` CELDA 7); (b) **listas amplias** de candidatos por tipo/lado en la CELDA 1 (fideos ~10 TACC incl. Matarazzo estándar, etc.; harina/premezcla COMENTADA por ser sustitución); (c) `MIN_TIPOS=1`. CELDA 7 arma `tp`(median $/100g por suc,día,tipo,rol) → `bt_dia` (merge tacc/sin, ambos presentes) → `brecha_suc_dia` (canasta). CELDA 8: **brecha_tipo** (output CLAVE) + `_mes`/`_prov`, series desde brecha_suc_dia. Hojas: Cobertura, Brecha_tipo/_mes/_prov, Serie_*, Brecha_provincia/cadena, Concentracion, Brecha_sucursal, Detalle_producto (con grams+precio_100g). **Hallazgo (NO bug)**: la brecha por producto TACC-sustituible es grande (galletitas ~+140/200%, pan rallado ~+320% en $/100g), muy por encima del 9% de la canasta completa (que "maquilla" con productos naturalmente sin gluten). Vetear por tipo con `Cobertura`/`n_sucursales`. **Pendiente usuario**: correr y ajustar EANs de baja cobertura (los fideos TACC viejos daban $53/100g espurio → ya reemplazados por lista amplia).
+- **Diaria en ventana** (`VENTANA_DIARIA_MESES`, default 3) + **semanal/mensual todo el histórico**.
+- Agregación **mediana + promedio** (`_pmean`, outliers fuera), como nb02/nb05.
 
-**`_tmean` (media recortada por CONTEO, no por banda de percentil):** definida en CELDA 8 (primer consumidor; CELDA 9 la reusa). `_k = int(n*0.01)` recorta k de cada extremo; si la muestra es chica (n<100) k=0 → media simple (no colapsa hacia la mediana como sí hacía la versión por quantile-band que se descartó). Robusta a los outliers de carga del SEPA.
+**Config (CELDA 1)**: dict `TIPOS = {tipo: {qty, tacc:[EANs], sin_tacc:[EANs]}}`. Precargado con **plantilla REAL curada del Maestro** (5 tipos, 30 EANs verificados, marcas mainstream): Fideos secos (Lucchetti/Marolio vs Matarazzo-sinTACC/Grandiet/Blue Patna), Galletitas dulces (Oreo/Trío/Gaona vs Santa María/Smams/Natuzen), Galletitas saladas (Saladix/Granix/Cerealitas vs Crisppino/Olienka/Shiva), Pan rallado (Preferido/Favorita/Mamá Cocina vs Maizena/Marvese/Bio), y Harina/premezcla (Pureza/Blancaflor/Cañuelas vs premezclas — marcado como SUSTITUCIÓN, brecha grande, comentable). El usuario ajusta según cobertura. `MIN_TIPOS` = mín. tipos presentes por sucursal/día.
 
-**Cambios por celda (idénticos en `gen_nb02.py` y `gen_nb05.py`):**
-- CELDA 8: define `_tmean`; groupby provincial pasa a `.agg(col='median', col_media=_tmean)`; nuevo dict global `prom_nac_media_dict` (ponderado por población de la media recortada).
-- CELDA 9: `_leer_mes_hist` devuelve `precio_mediano` **y** `precio_medio` (named-agg mixto string+callable). Serie agrega `..._ponderada_media` + `variacion_mensual_media_%`.
-- **Caché versionado:** `hist_union_{key}.parquet` → `hist_union_{key}_v2m.parquet` (esquema nuevo con `precio_medio`). **La primera corrida reconstruye el caché** (los `.parquet` viejos quedan huérfanos, se pueden borrar).
-- Excel CELDA 19: `Evolucion_IPC` gana `canasta_{n}_media`/`precio_{n}_media` + `var_{n}_media_%`; `Prov_*` gana `canasta_total_media`/`precio_producto_media` + `vs_promedio_media_%`; `Ranking_*`/`Rank_*` gana `canasta_mediana`/`precio_mediana` + `vs_mediana_%` (la columna promedio pre-existente ya era una media SIN recortar — se dejó igual para no cambiar números viejos); `Serie_precios` gana `precio_medio` (+ `costo_item_media` en nb02); nb05 hoja `Productos` gana `precio_promedio_media`.
-- Excel CELDA 20 `Valores_Documento`: filas gemelas `— valor (media)` / `— var.mensual (media)` (y en nb02 `Canasta media valor (media)`). Las stats de dispersión/percentiles (P25/P75, dispersión inter-sucursal) siguen SOLO en su versión original — no tienen un análogo media/mediana simple.
+**Arquitectura**: CELDA 2/3/5 copiadas verbatim de nb05 (setup, maestros, funciones ZIP). CELDA 4 parsea `TIPOS`→sets/roles. **CELDA 6** lee DIARIO (conserva `fecha` de las columnas `precio_YYYYMMDD`; cache `brecha_dia_{hash}_v1.parquet` de meses cerrados + mes en curso fresco; factor por mes anclado a REF_EANS). **CELDA 7** arma `tp` = precio por (suc,día,tipo,rol) [promedio de reps presentes] + geo (provincia por bbox, cadena, localidad) + `cobertura_tipo` (diagnóstico) + `brecha_suc_mes` (intra-sucursal por mes, best-effort). **CELDA 8** helper `_basket(df, keys)` = brecha pooled por grupo (mediana + `_pmean`): pivotea rol→tacc/sin sobre el precio poolado por tipo del grupo, arma canastas y `brecha`. Produce `serie_diaria`(ventana)/`serie_semanal`(ISO `%G-S%V`)/`serie_mensual` (nacional pooled) + `brecha_prov`/`brecha_cadena`/`concentracion` (mediana de las brechas mensuales por grupo). Guardas para vacío. **CELDA 9** 5 gráficos (mensual, diaria, por provincia, por cadena, scatter brecha vs concentración). **CELDA 10** coroplético de la brecha por provincia. **CELDA 11** Excel (`Serie_diaria/semanal/mensual`, `Brecha_provincia/cadena`, `Concentracion`, `Brecha_sucursal`, `Detalle_producto`).
 
-**Lo que NO cambió (a propósito, por el alcance elegido):** gráficos vs IPC (CELDA 11/12 referencian columnas por nombre → las nuevas columnas viajan en el DF pero no se grafican), mapas coropléticos/Folium, cuadro LaTeX de CELDA 13 (itera columnas puntuales, no se filtra), y las 4 hojas geográficas de nb02 (belgrano/CABA/Pinamar/costa).
+**Validación**: `ast.parse` OK, 11/11 celdas compilan, **test end-to-end sintético** (celdas 7→11 ejecutadas con matplotlib/openpyxl): con 3 tipos y prima inyectada del 9%, brecha mediana global = **+9,07%** (el outlier 100× NO la infla), 8 hojas de Excel + `Detalle_producto` (30 sucs × 10 EANs), 6 PNGs. **Pendiente del usuario**: completar `TIPOS` con los EANs reales TACC/sin-TACC y correr en Colab. Departamento (además de localidad) queda como mejora futura (falta shapefile departamental). **Documento técnico completo: `docs/BRECHA_CELIACA.md`** (metodología, plantilla de tipos/EANs, outputs, limitaciones).
 
-**Validación:** las 21/20 celdas compilan (`compile()` por celda tras regenerar). Mecánica pandas testeada en aislamiento con outlier (media recortada saca la basura, mediana y media simple contrastadas; named-agg mixto OK; ponderación por población OK). **Pendiente del usuario:** correr en Colab con datos reales para confirmar los valores media/mediana (los tests fueron sintéticos/aislados, sin Drive). Nota: al abrir en Colab, borrar el caché viejo o dejar que se reconstruya (nombre `_v2m` nuevo).
+## Feature: análisis MEDIANA + PROMEDIO por duplicado [2026-08-21]
+
+Pedido: que nb02 (canastas) y nb05 (productos) generen TODOS los análisis por duplicado —con **valores medianos** y **valores promedio**— y que el usuario elija cuál usar. Además: el precio por sucursal debe ser sobre el mes completo (no el primer día), y el promedio debe sacar outliers. (Supera la feature `_media`/recorte-1% del 2026-08-20.)
+
+### Convención de nombres
+- **MEDIANA = base, SIN sufijo** (columnas/archivos como estaban: `canasta_total`, `precio_producto`, `mapa_canasta_media_2026-07.png`, `Prov_media`, `tabla_canasta_media_2026-07.tex`, `mapa_interactivo_MMAAAA.html`).
+- **PROMEDIO = sufijo `_prom`** (`canasta_total_prom`, `precio_producto_prom`, `mapa_canasta_media_2026-07_prom.png`, `..._prom.tex`, `mapa_interactivo_MMAAAA_prom.html`, columnas `_prom` en el Excel).
+
+### Interpretación COHERENTE (clave)
+Cada análisis usa su estadístico en TODOS los niveles de agregación:
+- **Análisis mediana**: por sucursal = mediana sobre los días → por provincia/cadena/barrio = **mediana** → nacional = mediana provincial ponderada por población.
+- **Análisis promedio**: por sucursal = **media con outliers fuera** sobre los días → por provincia/cadena/barrio = **media con outliers fuera** (`_pmean`) → nacional = ponderado por población de esas medias.
+
+### `_pmean` — promedio robusto (banda relativa a la mediana)
+Definido en la CELDA 6 de ambos generadores. En cada grupo descarta los valores fuera de **[mediana/4, mediana×4]** y recién después promedia. Saca los errores gruesos del SEPA (100x, centavos sueltos, $569.471) a CUALQUIER tamaño de muestra (a diferencia de un recorte por percentil, que no recorta nada en muestras chicas). Para el groupby GRANDE (sucursal×EAN sobre días) se usa una versión VECTORIZADA equivalente en la CELDA 7 (`transform('median')` + máscara + `mean`), por rendimiento. Descartada una versión previa `_tmean` (recorte 1% por conteo) que no removía outliers en muestras chatas.
+
+### Cambios por celda (idénticos en ambos, salvo canasta↔producto)
+- **CELDA 6**: ya NO deduplica (`drop_duplicates keep='first'` eliminado) → conserva todas las obs (sucursal×día) del mes; define `_pmean`. Antes el precio por sucursal era el del PRIMER día.
+- **CELDA 7**: `precio_mes` trae `precio_mediana` y `precio_prom` (mediana / media-sin-outliers sobre los días, vectorizado). nb02: `_calc` arma DOS costos de canasta por sucursal (`canasta_total`, `canasta_total_prom`) con doble imputación (ref. nacional mediana vs promedio). nb05: `producto_geo_dict` trae `precio_producto` y `precio_producto_prom`.
+- **CELDA 8**: `serie_prov_dict` con ambas columnas; `prom_nac_dict` (mediana) + nuevo `prom_nac_prom_dict` (promedio).
+- **CELDA 9**: `_leer_mes_hist` devuelve `precio_mediano` y `precio_medio` (=`_pmean`). Serie nacional con `..._ponderada`/`_ponderado` + gemela `_prom`, y `variacion_mensual_%`/`_prom_%`. **Caché versionado a `hist_union_..._v2m.parquet`** (esquema con la columna nueva; se reconstruye la 1ª corrida).
+- **CELDA 11**: agrega `idx_canasta_base_prom` / `idx_producto_base_prom` al df de gráficos.
+- **CELDA 12 (gráficos)**: loop `_MEDIDAS_G` → 2 juegos de PNG (índices, variaciones, ranking absoluto).
+- **CELDA 13 (LaTeX)**: 2 `.tex` por canasta/producto (`_prom`), con `_TIT` en caption y label único.
+- **CELDA 14 (coropléticos)**: 2 PNG por canasta/producto.
+- **CELDA 16 (rankings de cadenas)**: 2 PNG + prints; mediana = mediana por cadena, promedio = `_pmean` por cadena. (Antes el ranking era una media simple.)
+- **CELDA 17 (Folium)**: **2 HTML** (`mapa_interactivo_MMAAAA.html` y `..._prom.html`). Decisión del usuario: dos archivos separados, no un toggle.
+- **CELDA 18 (barrios CABA)**: prints por partida doble (mediana / promedio).
+- **CELDA 19 (Excel)**: `Evolucion_IPC` con `_prom`; `Prov_*` con base + `_prom` + `vs_promedio(_prom)_%`; `Ranking_/Rank_*` con `canasta_mediana`+`canasta_prom` (nb05: `precio_mediana`+`precio_prom`) + vs_; `Sucs_*` con la columna `_prom`; `Serie_precios` con `precio_prom` (nb02 además `costo_item_prom`); nb05 hoja `Productos` con `precio_mediana`+`precio_prom`; nb02 hojas geográficas (belgrano/CABA/Pinamar/costa) con `canasta_mediana`+`canasta_prom` y `vs_pais(_prom)_%`.
+- **CELDA 20 (Valores_Documento)**: filas gemelas `(prom)` para valores y variaciones. Las stats de dispersión/percentiles (P25/P75, dispersión inter-sucursal) siguen SOLO en versión mediana (no tienen análogo media/mediana simple).
+
+### Cómo se implementó (para reproducir/mantener)
+Las celdas grandes de matplotlib/folium se reescribieron envueltas en un loop `for _SFX,_TIT,_VCOL,...:` (o wrap por script) para NO duplicar código y evitar errores de reindentado. Los generadores son la fuente de verdad; `python notebooks/gen_nb02.py` y `python notebooks/gen_nb05.py` regeneran los `.ipynb`. Los scripts de splice/wrap usados quedaron en el scratchpad de la sesión (no versionados).
+
+### Validación
+- `ast.parse` de ambos generadores OK; **todas las celdas compilan** (nb02 21/21, nb05 20/20).
+- **Test end-to-end sintético**: `_pmean` y `_calc` con outlier 100x (removido del promedio, no de la mediana), + celdas 8→20 ejecutadas de verdad con matplotlib Agg + folium + openpyxl → ambos notebooks generan gráficos, 2 mapas Folium, rankings, LaTeX y el Excel con hojas/columnas mediana+prom, sin errores de runtime.
+- **Pendiente**: validar con datos reales en Colab.
+
+### Nota — qué revelan los datos (de la revisión con julio 2026 real, pre-cambio)
+- **Canastas** (nb02): media ≈ mediana (canastas grandes, bien comportadas) → la media es chequeo de robustez.
+- **Productos** (nb05): la mediana se "cuantiza" a precios redondos (ej. Coca 2300→2500 con muchos 0% de variación); la media captura mejor la trayectoria mensual. Para productos con precio de lista pegajoso, la media es MÁS informativa que la mediana.
 
 ## Feature: 4 hojas de detalle geográfico en nb02 [2026-08-03]
 
