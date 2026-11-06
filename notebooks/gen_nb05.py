@@ -69,7 +69,14 @@ MES_INICIO_HISTORICO = '2024-01'
 MES_INICIO_GRAFICO = '2024-01'
 
 # Mínimo sucursales por cadena para aparecer en rankings
-MIN_SUCURSALES_RANKING = 10"""))
+MIN_SUCURSALES_RANKING = 10
+# Fondo del mapa Folium. 'auto' prueba varios proveedores y se queda con el primero
+# que responda desde la red de quien abre el mapa (en la red de INECO, por ejemplo,
+# tile.openstreetmap.org no responde). Se puede forzar uno: 'esri' (gris, con nombres
+# y limites), 'osm' (OpenStreetMap), 'topo' (OpenTopoMap) o 'carto' (CartoDB Positron:
+# sin cuenta devuelve los tiles con la marca de agua "API key required"). Tambien
+# acepta una lista con el orden a probar, ej. ['osm', 'esri'].
+TILES_MAPA = 'auto'"""))
 
 # ── CELL 2 — SETUP ─────────────────────────────────────────────────────────────
 cells.append(cell_code("""\
@@ -152,15 +159,30 @@ cells.append(cell_code("""\
 DATA_URL = 'https://raw.githubusercontent.com/santiagoriverti/precios_minoristas_supermercados/main/data'
 
 def leer_maestro(nombre, **kwargs):
-    local = Path('data') / nombre
-    if local.exists():
-        return pd.read_excel(local, **kwargs)
+    # Busqueda: ./data (local) -> Drive (SEPA_DIR y SEPA_DIR/data) -> cache -> GitHub raw.
+    # El fallback a GitHub SOLO funciona si el repositorio es PUBLICO. Con el repo privado
+    # raw.githubusercontent devuelve 404, asi que hay que dejar los maestros en el Drive,
+    # junto a los ZIPs del SEPA.
+    _cands = [Path('data') / nombre]
+    try:
+        _cands += [Path(SEPA_DIR) / nombre, Path(SEPA_DIR) / 'data' / nombre]
+    except Exception:
+        pass
+    _cands.append(Path('/content/data') / nombre)
+    for _p in _cands:
+        if _p.exists():
+            return pd.read_excel(_p, **kwargs)
     import urllib.request, urllib.parse
     dl = Path('/content/data') / nombre
-    Path('/content/data').mkdir(exist_ok=True)
-    if not dl.exists():
-        print(f'  Descargando {nombre}...')
+    Path('/content/data').mkdir(parents=True, exist_ok=True)
+    try:
+        print(f'  Descargando {nombre} desde GitHub...')
         urllib.request.urlretrieve(f'{DATA_URL}/{urllib.parse.quote(nombre)}', dl)
+    except Exception as _e:
+        raise FileNotFoundError(
+            f"No se pudo obtener '{nombre}'. Se busco en ./data, el Drive y GitHub ({_e}). "
+            f"Si el repositorio es PRIVADO, GitHub responde 404: copia '{nombre}' a la carpeta "
+            f"del Drive donde estan los ZIPs del SEPA.")
     return pd.read_excel(dl, **kwargs)
 
 print('Cargando maestros...')
@@ -930,8 +952,18 @@ _activos_con_datos = [p for p in PRODUCTOS_ACTIVOS if not _serie_vacia_dict[p] a
 if not _activos_con_datos:
     print('AVISO: Sin serie histórica para ningún producto. Saltando gráficos de índices.')
 else:
-    _lbl_base = _lbl_base_dict[_activos_con_datos[0]]
-    _dg0 = df_g_dict[_activos_con_datos[0]]
+    # Producto de referencia del eje temporal y de las series de IPC: el que arranca
+    # ANTES (y a igual arranque, el mas largo). Tomar el primero de la lista dejaba el
+    # eje corto cuando ese producto tenia menos historia que el resto (BUG-29).
+    _pid_ref  = min(_activos_con_datos,
+                    key=lambda p: (df_g_dict[p]['fecha'].iloc[0], -len(df_g_dict[p])))
+    _lbl_base = _lbl_base_dict[_pid_ref]
+    _dg0      = df_g_dict[_pid_ref]
+    # Un producto que aparece despues tiene su indice en base a SU primer mes, no al
+    # mes base del resto: se aclara en la leyenda para no leerlo como comparable.
+    _lbl_prod = {p: (PRODUCTO_NOMBRES[p] if _lbl_base_dict[p] == _lbl_base
+                     else f'{PRODUCTO_NOMBRES[p]} (base {_lbl_base_dict[p]})')
+                 for p in _activos_con_datos}
     _MEDIDAS_G = [
         ('',      'mediana',  'idx_producto_base',      'variacion_mensual_%',      prom_nac_dict),
         ('_prom', 'promedio', 'idx_producto_base_prom', 'variacion_mensual_prom_%', prom_nac_prom_dict),
@@ -947,12 +979,14 @@ else:
                      color=PRODUCTO_COLORS[_pid], linewidth=2.5,
                      linestyle=PRODUCTO_LINESTYLES[_pid],
                      marker=PRODUCTO_MARKERS[_pid], markersize=5,
-                     label=_name)
-            _ult = _dg.iloc[-1]
-            ax1.annotate(f"{_ult[_IDXCOL]:.0f}",
-                         xy=(_ult['fecha'], _ult[_IDXCOL]),
-                         xytext=(8, 0), textcoords='offset points',
-                         color=PRODUCTO_COLORS[_pid], fontweight='bold', fontsize=9)
+                     label=_lbl_prod[_pid])
+            _dgv = _dg.dropna(subset=[_IDXCOL])
+            if len(_dgv):
+                _ult = _dgv.iloc[-1]
+                ax1.annotate(f"{_ult[_IDXCOL]:.0f}",
+                             xy=(_ult['fecha'], _ult[_IDXCOL]),
+                             xytext=(8, 0), textcoords='offset points',
+                             color=PRODUCTO_COLORS[_pid], fontweight='bold', fontsize=9)
         if _dg0['idx_ipc_general_base'].notna().any():
             ax1.plot(_dg0['fecha'], _dg0['idx_ipc_general_base'],
                      color=COLOR_IPC_GEN, linewidth=1.8, linestyle='--', marker='s', markersize=4,
@@ -989,11 +1023,17 @@ else:
         print(f'Gráfico 1 [{_TIT}] guardado: {out1}')
 
         # ── GRAFICO 2: Variaciones mensuales (barras agrupadas) ─────────────────
+        # Cada serie lleva SU propio eje de fechas: los productos no arrancan todos el
+        # mismo mes y usar el eje del producto de referencia rompia el grafico
+        # (ValueError: shape mismatch (32,) vs (18,)) — BUG-29.
         _series_bar = (
-            [(PRODUCTO_COLORS[p], PRODUCTO_NOMBRES[p], df_g_dict[p][_VARCOL])
+            [(PRODUCTO_COLORS[p], PRODUCTO_NOMBRES[p],
+              df_g_dict[p]['fecha'], df_g_dict[p][_VARCOL])
              for p in _activos_con_datos] +
-            [(COLOR_IPC_GEN, 'IPC INDEC - Nivel general', _dg0['ipc_general_var_%']),
-             (COLOR_IPC_ALI, 'IPC INDEC - Alimentos y bebidas', _dg0['ipc_alimentos_var_%'])]
+            [(COLOR_IPC_GEN, 'IPC INDEC - Nivel general',
+              _dg0['fecha'], _dg0['ipc_general_var_%']),
+             (COLOR_IPC_ALI, 'IPC INDEC - Alimentos y bebidas',
+              _dg0['fecha'], _dg0['ipc_alimentos_var_%'])]
         )
         _n_b    = len(_series_bar)
         _fig_w  = max(20, _n_b * 2 + 10)
@@ -1001,10 +1041,10 @@ else:
         _offs2  = [(_i - (_n_b - 1) / 2) * _bw2 for _i in range(_n_b)]
         _tick_i = 2 if _n_b > 5 else 1
         fig2, ax2 = plt.subplots(figsize=(_fig_w, 8))
-        for _i, (_col, _lbl, _vals) in enumerate(_series_bar):
+        for _i, (_col, _lbl, _fch, _vals) in enumerate(_series_bar):
             if _vals.notna().any():
                 _alpha = 0.88 if _i < len(_activos_con_datos) else 0.72
-                ax2.bar(_dg0['fecha'] + _offs2[_i], _vals,
+                ax2.bar(_fch + _offs2[_i], _vals,
                         width=_bw2, color=_col, alpha=_alpha, label=_lbl, edgecolor='none')
         ax2.axhline(0, color='#444444', linewidth=0.8)
         ax2.set_ylabel('Variación mensual (%)', fontsize=11)
@@ -1017,7 +1057,7 @@ else:
         for sp in ['top', 'right']: ax2.spines[sp].set_visible(False)
         ax2.spines['bottom'].set_color('#cccccc')
         ax2.spines['left'].set_color('#cccccc')
-        _vmax_l2 = [s.dropna().max() for _,_,s in _series_bar if s.notna().any()]
+        _vmax_l2 = [s.dropna().max() for *_, s in _series_bar if s.notna().any()]
         if _vmax_l2: ax2.set_ylim(top=max(_vmax_l2) * 1.35)
         _t2 = f'Variación mensual — análisis {_TIT}'
         if MES_PARCIAL:
@@ -1389,22 +1429,199 @@ for _pid in _prods_con_datos:
         for i, r in enumerate(_rk_nac.sort_values('valor', ascending=False).itertuples(), 1):
             print(f'    {i:>2}. {r.cadena:<25} ${fmtn(r.valor):>12}  ({int(r.n_sucursales)} sucs)')"""))
 
-# ── CELL 17 — FOLIUM MAP (selector de producto, lazy popup) ───────────────────
+# ── CELL 17 — FOLIUM MAP (marcadores dibujados en el navegador) ───────────────
 cells.append(cell_code("""\
 # ============================================================
-# CELDA 17 — Mapa Folium: lazy popup (datos JSON on-demand)
-# Arquitectura: datos almacenados una vez como JSON compacto;
-# popup HTML construido por JS al hacer click → archivo ~80% más liviano
+# CELDA 17 — Mapa Folium: los circulos los dibuja el navegador
+# Antes se escribia un objeto Leaflet por producto x sucursal (~1,6 KB cada uno,
+# con popup y tooltip propios). Con muchos productos el HTML se iba a decenas de
+# MB y el 95% eran marcadores ocultos (solo se ve uno por vez). Ahora va SOLO
+# el JSON de sucursales -que ya existia para los popups- mas lat/lon, y Leaflet
+# dibuja al vuelo los del producto elegido. Ver BUG-31.
 # ============================================================
 def fmtm(x): return f'{x:,.2f}'.replace(',','X').replace('.',',').replace('X','.')
 
+RAMPA_MAPA = ['#1a9850','#66bd63','#a6d96a','#fee08b','#fdae61','#f46d43','#d73027']
+
+# CSS y JS del mapa: strings PLANOS (no f-strings) para no doblar llaves ni
+# escapar comillas. Lo unico que se inyecta despues es el nombre del mapa.
+_CSS_MAPA = '''
+.lz-w{font-family:Arial;font-size:12px;width:420px;max-height:500px;overflow-y:auto}
+.lz-h4{margin:0;color:#0055A4}
+.lz-nfo{font-size:11px;color:#555;margin-bottom:5px}
+.lz-bg{background:#e6eef7;padding:2px 6px;border-radius:3px;font-size:10px}
+.lz-cx{text-align:center;margin:8px 0}
+.lz-lbl{font-size:11px;color:#555;margin-bottom:2px}
+.lz-tot{color:#0055A4;font-size:22px;font-weight:bold}
+.lz-sub{font-size:11px;color:#888;text-align:center;margin-top:3px}
+.lz-hr{margin:5px 0}
+#lgd{position:fixed;bottom:25px;right:25px;width:260px;background:white;border:2px solid #0055A4;
+     border-radius:8px;padding:10px 12px;font-family:Arial;z-index:9999}
+.lg-t{font-size:11px;color:#0055A4;font-weight:bold;margin-bottom:6px;line-height:1.3}
+.lg-bar{height:14px;border:1px solid #999;border-radius:2px}
+.lg-x{display:flex;justify-content:space-between;font-size:10px;color:#555;margin-top:3px}
+#load{position:fixed;top:0;left:0;right:0;bottom:0;background:#f4f4f4;z-index:10000;display:flex;
+      align-items:center;justify-content:center;font-family:Arial;font-size:13px;color:#0055A4}
+#pfh{cursor:pointer}
+#pfc{float:right;color:#888}
+#pf.min #pfb{display:none}
+@media (max-width:700px){
+ #info{left:6px !important;right:6px;top:6px !important;width:auto !important;
+       padding:8px 10px !important}
+ #pf{left:6px !important;right:6px;bottom:6px !important;width:auto !important;
+     padding:8px 10px !important}
+ #lgd{position:static !important;width:auto !important;border:0 !important;box-shadow:none;
+      padding:8px 0 0 !important;margin-top:6px}
+ .lz-w{width:auto;max-width:78vw}
+}
+#tw{display:none;position:fixed;top:10px;right:25px;width:300px;background:#fff6e5;
+    border:2px solid #d98b00;border-radius:8px;padding:10px 12px;font-family:Arial;
+    font-size:11px;color:#7a4f00;z-index:9999;line-height:1.4}
+'''
+
+_JS_MAPA = '''
+(function(){
+var MAP=null,LAYER=null,PD=null,CFG=null,ESC={},NAMES={},TRIES=0;
+function el(i){return document.getElementById(i);}
+function J(i){var e=el(i);return e?JSON.parse(e.textContent):null;}
+function fmt(x){return "$"+Number(x).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function mix(a,b,f){
+ var pa=[parseInt(a.substr(1,2),16),parseInt(a.substr(3,2),16),parseInt(a.substr(5,2),16)];
+ var pb=[parseInt(b.substr(1,2),16),parseInt(b.substr(3,2),16),parseInt(b.substr(5,2),16)];
+ return "rgb("+pa.map(function(v,i){return Math.round(v+(pb[i]-v)*f);}).join(",")+")";
+}
+function color(v,mn,mx){
+ var r=CFG.ramp,t=(mx>mn)?(v-mn)/(mx-mn):0;
+ t=Math.max(0,Math.min(1,t));
+ var p=t*(r.length-1),i=Math.floor(p);
+ if(i>=r.length-1){return r[r.length-1];}
+ return mix(r[i],r[i+1],p-i);
+}
+function val(s,id){var c=s.can[id];return (c===undefined)?undefined:c;}
+function popup(s,id){
+ var c=s.can[id];
+ if(c===undefined){return "<div>Sin datos.</div>";}
+ var v=c;
+ return '<div class="lz-w"><h4 class="lz-h4">'+s.cad+"</h4>"
+  +'<div class="lz-nfo"><b>'+s.nom+"</b><br>"+(s.bar?s.bar+" — ":"")+s.prv
+  +'<br><span class="lz-bg">'+s.tip+"</span></div>"
+  +'<hr class="lz-hr">'
+  +'<div class="lz-cx"><div class="lz-lbl">'+NAMES[id]+'</div><span class="lz-tot">'+fmt(v)+"</span></div>"
+  +""
+  +"</div>";
+}
+function popFn(s,id){return function(){return popup(s,id);};}
+function legend(id){
+ var e=ESC[id],c=el("lgd");
+ if(!c||!e){return;}
+ c.innerHTML='<div class="lg-t">'+e.nom+" — "+CFG.cap+"</div>"
+  +'<div class="lg-bar" style="background:linear-gradient(to right,'+CFG.ramp.join(",")+')"></div>'
+  +'<div class="lg-x"><span>'+fmt(e.min)+"</span><span>"+fmt(e.max)+"</span></div>";
+}
+function render(){
+ var id=el("fcan").value,ca=el("fca").value,pv=el("fp").value,e=ESC[id];
+ if(!e){return;}
+ if(LAYER){MAP.removeLayer(LAYER);}
+ LAYER=L.layerGroup();
+ var n=0,sum=0;
+ for(var k in PD){
+  var s=PD[k],v=val(s,id);
+  if(v===undefined){continue;}
+  if(ca!=="all"&&s.cad!==ca){continue;}
+  if(pv!=="all"&&s.prv!==pv){continue;}
+  var col=color(v,e.min,e.max);
+  var mk=L.circleMarker([s.la,s.lo],{radius:5,color:col,fillColor:col,fill:true,fillOpacity:0.8,weight:1});
+  mk.bindTooltip("<b>"+s.cad+"</b><br>"+s.prv+"<br><b>"+fmt(v)+"</b>");
+  mk.bindPopup(popFn(s,id),{maxWidth:450});
+  LAYER.addLayer(mk);n++;sum+=v;
+ }
+ LAYER.addTo(MAP);
+ var a=el("info_avg");
+ if(a){a.innerHTML=(n?fmt(sum/n):"s/d")+" ("+NAMES[id]+", "+n.toLocaleString("es-AR")+" sucursales)";}
+ legend(id);
+}
+function base(i){
+ var t=CFG.tiles[i];
+ if(!t){var w=el("tw");if(w){w.style.display="block";}return;}
+ var ok=0,err=0,fue=false;
+ var opt={attribution:t.attr,maxZoom:19,maxNativeZoom:t.maxn};
+ var lay=L.tileLayer(t.url,opt),ref=t.ref?L.tileLayer(t.ref,opt):null;
+ function sig(){
+  if(fue){return;}
+  fue=true;
+  MAP.removeLayer(lay);
+  if(ref){MAP.removeLayer(ref);}
+  base(i+1);
+ }
+ lay.on("tileload",function(){ok=ok+1;});
+ lay.on("tileerror",function(){err=err+1;if(ok===0&&err>=4){sig();}});
+ lay.addTo(MAP);
+ if(ref){ref.addTo(MAP);}
+ // si en 9 s no entro ni un mosaico, el proveedor no responde desde esta red
+ setTimeout(function(){if(ok===0){sig();}},9000);
+}
+function boot(){
+ MAP=window["__MAPVAR__"];
+ if(typeof L==="undefined"||!MAP||!MAP.addLayer){
+  TRIES=TRIES+1;
+  if(TRIES>300){return;}
+  return setTimeout(boot,100);
+ }
+ PD=J("_pd_json");CFG=J("_cfg_json");
+ if(!PD||!CFG){return;}
+ base(0);
+ CFG.items.forEach(function(p){ESC[p.id]=p;NAMES[p.id]=p.nom;});
+ ["fcan","fca","fp"].forEach(function(i){var x=el(i);if(x){x.addEventListener("change",render);}});
+ var b=el("fr");
+ if(b){b.addEventListener("click",function(){
+  el("fcan").value=CFG.items[0].id;el("fca").value="all";el("fp").value="all";render();});}
+ render();
+}
+boot();
+})();
+'''
+
+# Interfaz: layout para telefono, panel de filtros plegable y pantalla de carga.
+# Va aparte del JS del mapa porque no depende de el (BUG-33).
+_JS_UI = '''
+(function(){
+function el(i){return document.getElementById(i);}
+function chico(){return window.matchMedia("(max-width:700px)").matches;}
+function layout(){
+ var pf=el("pf"),lg=el("lgd"),bd=el("pfb"),c=el("pfc");
+ if(!pf||!lg||!bd){return;}
+ if(chico()){
+  if(lg.parentNode!==bd){bd.appendChild(lg);}
+  if(!pf.getAttribute("data-ini")){pf.className="min";pf.setAttribute("data-ini","1");}
+ }else{
+  if(lg.parentNode===bd){document.body.appendChild(lg);}
+  pf.className="";
+ }
+ if(c){c.innerHTML=(pf.className==="min")?"+":"-";}
+}
+var h=el("pfh");
+if(h){h.addEventListener("click",function(){
+ var pf=el("pf");
+ pf.className=(pf.className==="min")?"":"min";
+ layout();
+});}
+window.addEventListener("resize",layout);
+layout();
+var n=0;
+(function espera(){
+ n=n+1;
+ var lo=el("load");
+ if(document.querySelector("path.leaflet-interactive")||n>200){
+  if(lo&&lo.parentNode){lo.parentNode.removeChild(lo);}
+  return;
+ }
+ setTimeout(espera,150);
+})();
+})();'''
+
 # Dos mapas: analisis MEDIANA (sin sufijo) y PROMEDIO (_prom)
 for _SFX, _TIT, _VCOL in [('','mediana','precio_producto'), ('_prom','promedio','precio_producto_prom')]:
-    # ── Construir datos compactos para popups (almacenados una vez) ──────────────
-    _pgeo_ref = producto_geo_dict[_prods_con_datos[0]]
-    provs_u   = sorted(_pgeo_ref['PROVINCIA_NORM'].unique())
-
-    # Popup compacto: solo precio por sucursal/producto (sin detalle adicional)
+    # ── Un registro por sucursal: metadata + lat/lon + valor de cada producto ────
     _popup_data = {}
     for _pid in _prods_con_datos:
         for _, _r in producto_geo_dict[_pid].iterrows():
@@ -1416,84 +1633,98 @@ for _SFX, _TIT, _VCOL in [('','mediana','precio_producto'), ('_prom','promedio',
                     'prv': _r['PROVINCIA_NORM'],
                     'cad': _r['cadena'],
                     'tip': str(_r.get('sucursales_tipo') or 'N/D'),
+                    'la': round(float(_r['sucursales_latitud']), 5),
+                    'lo': round(float(_r['sucursales_longitud']), 5),
                     'can': {}
                 }
-            _popup_data[_sk]['can'][_pid] = {'t': float(_r[_VCOL])}
+            _popup_data[_sk]['can'][_pid] = round(float(_r[_VCOL]), 2)
+
+
+    # Escala de color por producto (mismos percentiles que usaba LinearColormap)
+    _items_cfg = []
+    for _pid in _prods_con_datos:
+        _v = producto_geo_dict[_pid][_VCOL]
+        _a, _b = float(_v.quantile(0.05)), float(_v.quantile(0.95))
+        if _a == _b: _a, _b = float(_v.min()), float(_v.max())
+        if _a == _b: _b = _a + 1.0
+        _items_cfg.append({'id': _pid, 'nom': PRODUCTO_NOMBRES[_pid],
+                           'min': round(_a, 2), 'max': round(_b, 2)})
+
+    # ── Mosaicos del mapa base ───────────────────────────────────────────────────
+    # Mosaicos del mapa base: NO se fija uno solo. Van varios en orden y el navegador
+    # se queda con el PRIMERO QUE RESPONDA (BUG-32). Desde la red de INECO
+    # tile.openstreetmap.org no responde: el mapa quedaba sin lineas limitrofes y la
+    # pestaña "cargando" para siempre esperando mosaicos que nunca llegaban.
+    # CartoDB va ultimo porque sin cuenta estampa "API key required" (BUG-30) y eso
+    # NO da error, asi que nunca se descarta solo.
+    _ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/'
+    _TILES_OPC = {
+        'esri':  {'url': _ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                  'ref': _ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                  'attr': 'Mosaicos &copy; Esri', 'maxn': 16},
+        'osm':   {'url': 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  'attr': '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                  'maxn': 19},
+        'topo':  {'url': 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+                  'attr': '&copy; OpenTopoMap (CC-BY-SA) &middot; &copy; OpenStreetMap contributors',
+                  'maxn': 17},
+        'carto': {'url': 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+                  'attr': '&copy; OpenStreetMap contributors &copy; CARTO', 'maxn': 20},
+    }
+    _ORDEN_DEF = ['esri', 'osm', 'topo', 'carto']
+    _pref = globals().get('TILES_MAPA', 'auto')
+    _pref = [_pref] if isinstance(_pref, str) else list(_pref)
+    _pref = [str(_t).lower() for _t in _pref if str(_t).lower() != 'auto']
+    _malos = [_t for _t in _pref if _t not in _TILES_OPC]
+    if _malos:
+        print(f'AVISO: TILES_MAPA desconocido {_malos}; opciones: {list(_TILES_OPC)}')
+    _orden = ([_t for _t in _pref if _t in _TILES_OPC]
+              + [_t for _t in _ORDEN_DEF if _t not in _pref])
+    _tiles_cfg = [dict(_TILES_OPC[_t], id=_t) for _t in _orden]
+    print(f'Mapa base: se prueba en orden {_orden} (el navegador se queda con el primero que responda)')
 
     _popup_json = _json.dumps(_popup_data, ensure_ascii=False, separators=(',',':'))
-    print(f'Datos popup: {len(_popup_data):,} sucursales | {len(_popup_json)/1024/1024:.1f} MB JSON compacto')
+    _cfg_json   = _json.dumps({'ramp': RAMPA_MAPA, 'items': _items_cfg,
+                               'cap': f'{NOMBRE_MES_TITLE} ({_TIT}, ARS)',
+                               'tiles': _tiles_cfg},
+                              ensure_ascii=False, separators=(',',':'))
+    print(f'Datos mapa [{_TIT}]: {len(_popup_data):,} sucursales | '
+          f'{(len(_popup_json)+len(_cfg_json))/1024/1024:.2f} MB JSON')
 
     # ── Mapa Folium ───────────────────────────────────────────────────────────────
     m = folium.Map(location=[-38.0,-63.5], zoom_start=5,
-                   tiles='cartodbpositron', control_scale=True)
+                   tiles=None, control_scale=True)
     folium.map.Marker(
         location=[-51.7963,-59.5236],
         icon=folium.DivIcon(icon_size=(140,28), icon_anchor=(70,14),
             html='<div style="background:rgba(255,255,255,.95);border:1px solid #777;border-radius:3px;padding:3px 7px;font-family:Arial;font-size:11px;font-weight:600;text-align:center;white-space:nowrap;">Islas Malvinas (ARG)</div>')
     ).add_to(m)
 
-    _producto_fg_ids = {}
-    for _pid in _prods_con_datos:
-        _name  = PRODUCTO_NOMBRES[_pid]
-        _short = PRODUCTO_SHORT[_pid]
-        _pgeo  = producto_geo_dict[_pid]
-        _is_default = (_pid == _prods_con_datos[0])
-        _vmin = _pgeo[_VCOL].quantile(0.05)
-        _vmax = _pgeo[_VCOL].quantile(0.95)
-        if _vmin == _vmax: _vmin, _vmax = _pgeo[_VCOL].min(), _pgeo[_VCOL].max()
-        _cm = LinearColormap(
-            colors=['#1a9850','#66bd63','#a6d96a','#fee08b','#fdae61','#f46d43','#d73027'],
-            vmin=_vmin, vmax=_vmax, caption=f'{_name} — {NOMBRE_MES_TITLE} ({_TIT}, ARS)')
-        if _is_default: _cm.add_to(m)
-        _fg = folium.FeatureGroup(name=_short, show=_is_default)
-        _producto_fg_ids[_pid] = _fg.get_name()
-        for _, _r in _pgeo.iterrows():
-            val  = _r[_VCOL]
-            col  = _cm(max(_vmin, min(_vmax, val)))
-            cad  = _r['cadena']
-            prv  = _r['PROVINCIA_NORM']
-            _sk  = f"{_r['id_comercio']}_{_r['id_bandera']}_{_r['id_sucursal']}"
-            cl   = (f'sucursal-marker producto-{_short}'
-                    f' cadena-{cad.replace(" ","_").replace("(","").replace(")","").replace("/","")}'
-                    f' prov-{prv.replace(" ","_").replace("(","").replace(")","").replace("/","")}')
-            # Popup mínimo: placeholder que JS rellena on-demand al hacer click
-            _ph = (f'<div class="lz-pop" data-key="{_sk}" data-can="{_pid}"'
-                   f' style="font-family:Arial;min-width:200px;text-align:center;padding:15px">'
-                   f'<span style="color:#aaa;font-size:12px">Cargando detalle...</span></div>')
-            folium.CircleMarker(
-                location=[_r['sucursales_latitud'], _r['sucursales_longitud']],
-                radius=5, color=col, fill=True, fillColor=col, fillOpacity=0.8, weight=1,
-                tooltip=f'<b>{cad}</b><br>{prv}<br><b>${fmtm(val)}</b>',
-                popup=folium.Popup(_ph, max_width=450), className=cl
-            ).add_to(_fg)
-        _fg.add_to(m)
-
-    _map_var    = m.get_name()
-    _fg_ids_str = '{' + ','.join(f'"{k}":"{v}"' for k,v in _producto_fg_ids.items()) + '}'
-    _names_str  = '{' + ','.join(f'"{k}":"{PRODUCTO_NOMBRES[k]}"' for k in _prods_con_datos) + '}'
-    _avgs_str   = '{' + ','.join(f'"{k}":{producto_geo_dict[k][_VCOL].mean():.2f}' for k in _prods_con_datos) + '}'
-
-    # Embeber JSON en script tag de tipo application/json (sin escape JS)
+    # ── Datos embebidos como JSON (el navegador los lee al abrir) ────────────────
     m.get_root().html.add_child(folium.Element(
         f'<script type="application/json" id="_pd_json">{_popup_json}</script>'))
+    m.get_root().html.add_child(folium.Element(
+        f'<script type="application/json" id="_cfg_json">{_cfg_json}</script>'))
 
-    prov_opts  = ''.join([f'<option value="prov-{p.replace(" ","_")}">{p}</option>' for p in provs_u])
-    _can_opts  = ''.join([f'<option value="{k}">{PRODUCTO_NOMBRES[k]}</option>' for k in _prods_con_datos])
-    _cadenas_u = sorted(_pgeo_ref['cadena'].unique())
-    _cad_opts  = ''.join([f'<option value="cadena-{c.replace(" ","_").replace("(","").replace(")","").replace("/","")}">{c}</option>' for c in _cadenas_u])
+    # ── Paneles (info, filtros, leyenda) ────────────────────────────────────────
+    _cadenas_u = sorted({_d['cad'] for _d in _popup_data.values()})
+    _provs_u   = sorted({_d['prv'] for _d in _popup_data.values()})
+    _can_opts  = ''.join(f'<option value="{_c["id"]}">{_c["nom"]}</option>' for _c in _items_cfg)
+    _cad_opts  = ''.join(f'<option value="{_c}">{_c}</option>' for _c in _cadenas_u)
+    _prov_opts = ''.join(f'<option value="{_p}">{_p}</option>' for _p in _provs_u)
 
-    info_h = (f'<div style="position:fixed;top:10px;left:50px;width:340px;background:white;border:2px solid #0055A4;'
+    info_h = (f'<div id="info" style="position:fixed;top:10px;left:50px;width:340px;background:white;border:2px solid #0055A4;'
               f'border-radius:8px;padding:12px 15px;font-family:Arial;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.15);">'
               f'<div style="color:#0055A4;font-size:15px;font-weight:bold;margin-bottom:5px;">Productos — {NOMBRE_MES_TITLE} ({_TIT})</div>'
               f'<div style="font-size:11px;color:#555;line-height:1.5;">'
-              f'<b>{len(_pgeo_ref):,}</b> sucursales · <b>{len(_prods_con_datos)}</b> productos<br>'
+              f'<b>{len(_popup_data):,}</b> sucursales · <b>{len(_items_cfg)}</b> productos<br>'
               f'Promedio: <span id="info_avg" style="font-weight:bold;"></span></div></div>')
     m.get_root().html.add_child(folium.Element(info_h))
 
     filtros_h = (
         f'<div id="pf" style="position:fixed;bottom:25px;left:50px;width:280px;background:white;'
         f'border:2px solid #0055A4;border-radius:8px;padding:12px 15px;font-family:Arial;z-index:9999;">'
-        f'<div style="color:#0055A4;font-size:13px;font-weight:bold;margin-bottom:8px;">🔍 Filtros</div>'
+        f'<div id="pfh" style="color:#0055A4;font-size:13px;font-weight:bold;margin-bottom:8px;"><span id="pfc"></span>🔍 Filtros</div><div id="pfb">'
         f'<label style="font-size:11px;color:#555;display:block;margin-top:4px;">Producto:'
         f'<select id="fcan" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">{_can_opts}</select></label>'
         f'<label style="font-size:11px;color:#555;display:block;margin-top:6px;">Cadena:'
@@ -1501,70 +1732,52 @@ for _SFX, _TIT, _VCOL in [('','mediana','precio_producto'), ('_prom','promedio',
         f'<option value="all">Todas</option>{_cad_opts}</select></label>'
         f'<label style="font-size:11px;color:#555;display:block;margin-top:6px;">Provincia:'
         f'<select id="fp" style="width:100%;padding:4px;font-size:11px;margin-top:3px;">'
-        f'<option value="all">Todas</option>{prov_opts}</select></label>'
+        f'<option value="all">Todas</option>{_prov_opts}</select></label>'
         f'<button id="fr" style="width:100%;margin-top:10px;padding:6px;background:#f0f0f0;'
-        f'border:1px solid #ccc;border-radius:4px;font-size:11px;cursor:pointer;">Restablecer</button></div>'
-        f'<style>'
-        f'.lz-w{{font-family:Arial;font-size:12px;width:420px;max-height:500px;overflow-y:auto}}'
-        f'.lz-h4{{margin:0;color:#0055A4}}'
-        f'.lz-nfo{{font-size:11px;color:#555;margin-bottom:5px}}'
-        f'.lz-bg{{background:#e6eef7;padding:2px 6px;border-radius:3px;font-size:10px}}'
-        f'.lz-cx{{text-align:center;margin:8px 0}}'
-        f'.lz-lbl{{font-size:11px;color:#555;margin-bottom:2px}}'
-        f'.lz-tot{{color:#0055A4;font-size:22px;font-weight:bold}}'
-        f'.lz-sub{{font-size:11px;color:#888;text-align:center;margin-top:3px}}'
-        f'.lz-ft{{font-size:9px;color:#666;margin-top:4px}}'
-        f'.lz-hr{{margin:5px 0}}'
-        f'</style>'
-        f'<script>'
-        f'var _fg_ids={_fg_ids_str};var _names={_names_str};var _avgs={_avgs_str};var _pd=null;'
-        f'function _gPD(){{if(!_pd){{var el=document.getElementById("_pd_json");if(el)_pd=JSON.parse(el.textContent);}}return _pd;}}'
-        # _bPop usa template literals JS (backtick) + clases CSS → sin single-quote CSS = sin conflicto Python
-        f'function _bPop(key,cid){{'
-        f'var pd=_gPD();if(!pd||!pd[key]||!pd[key].can[cid])return "<div>Sin datos.</div>";'
-        f'var d=pd[key];var c=d.can[cid];var nm=_names[cid];'
-        f'var fmt=function(x){{return "$"+x.toLocaleString("es-AR",{{minimumFractionDigits:2,maximumFractionDigits:2}});}};'
-        f'return `<div class=lz-w>`'
-        f'+`<h4 class=lz-h4>${{d.cad}}</h4>`'
-        f'+`<div class=lz-nfo><b>${{d.nom}}</b><br>${{d.bar?d.bar+" — ":""}}${{d.prv}}<br><span class=lz-bg>${{d.tip}}</span></div>`'
-        f'+"<hr class=lz-hr>"'
-        f'+`<div class=lz-cx><div class=lz-lbl>${{nm}}</div><span class=lz-tot>${{fmt(c.t)}}</span></div>`'
-        f'+"</div>";}}'
-        f'function _initEvt(){{var mp=window["{_map_var}"];if(!mp)return;'
-        f'mp.on("popupopen",function(e){{'
-        f'var el=e.popup.getElement().querySelector(".lz-pop");'
-        f'if(el&&el.getAttribute("data-built")!=="1"){{'
-        f'el.innerHTML=_bPop(el.getAttribute("data-key"),el.getAttribute("data-can"));'
-        f'el.setAttribute("data-built","1");e.popup.update();}}}});}}'
-        f'function switchProducto(sel){{var mp=window["{_map_var}"];if(!mp)return;'
-        f'Object.keys(_fg_ids).forEach(function(k){{var fg=window[_fg_ids[k]];if(!fg)return;'
-        f'if(k===sel){{mp.addLayer(fg);}}else{{mp.removeLayer(fg);}}}});'
-        f'var avgEl=document.getElementById("info_avg");'
-        f'if(avgEl)avgEl.innerHTML="$"+_avgs[sel].toLocaleString("es-AR",{{minimumFractionDigits:2,maximumFractionDigits:2}})+" ("+_names[sel]+")";apl();}}'
-        f'function apl(){{var p=document.getElementById("fp").value;var ca=document.getElementById("fca").value;'
-        f'document.querySelectorAll(".sucursal-marker").forEach(function(el){{'
-        f'var c=el.className.baseVal||el.className||"";'
-        f'var mp=(p==="all")||c.indexOf(p)>=0;'
-        f'var mc=(ca==="all")||c.indexOf(ca)>=0;'
-        f'el.style.display=(mp&&mc)?"":"none";}});}}'
-        f'setTimeout(function(){{'
-        f'var fc=document.getElementById("fcan"),sp=document.getElementById("fp"),fca=document.getElementById("fca"),btn=document.getElementById("fr");'
-        f'var def=Object.keys(_fg_ids)[0];'
-        f'_initEvt();switchProducto(def);'
-        f'if(fc)fc.addEventListener("change",function(){{switchProducto(this.value);}});'
-        f'if(sp)sp.addEventListener("change",apl);'
-        f'if(fca)fca.addEventListener("change",apl);'
-        f'if(btn)btn.addEventListener("click",function(){{'
-        f'if(fc){{fc.value=Object.keys(_fg_ids)[0];switchProducto(fc.value);}}'
-        f'if(sp)sp.value="all";if(fca)fca.value="all";'
-        f'document.querySelectorAll(".sucursal-marker").forEach(e=>e.style.display="");}});'
-        f'}},1200);</script>'
-    )
+        f'border:1px solid #ccc;border-radius:4px;font-size:11px;cursor:pointer;">Restablecer</button></div></div>'
+        f'<div id="lgd"></div>'
+        f'<div id="tw">No se pudieron cargar los mosaicos del mapa base desde esta red '
+        f'(se probaron: {", ".join(_orden)}). Los datos y los marcadores estan bien; '
+        f'lo que falta es solo el fondo del mapa.</div>'
+        f'<div id="load">Cargando el mapa...</div>'
+        '<script>' + _JS_UI + '</script>')
     m.get_root().html.add_child(folium.Element(filtros_h))
 
+    # ── Titulo, descripcion y favicon: esto se comparte por link (BUG-33) ───────
+    _tit_pag = f'Mapa de precios por supermercado — {NOMBRE_MES_TITLE}'
+    _desc_pag = (f'{len(_popup_data):,} sucursales de todo el pais con el precio de 'f'{len(_items_cfg)} productos ({_TIT}). Datos del SEPA.')
+    _svg_fav = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+                "<rect width='32' height='32' rx='6' fill='rgb(0,85,164)'/>"
+                "<circle cx='16' cy='13' r='4.5' fill='rgb(255,255,255)'/>"
+                "<path d='M16 30 L9 17 L23 17 Z' fill='rgb(255,255,255)'/></svg>")
+    _fav = 'data:image/svg+xml,' + _svg_fav.replace('<','%3C').replace('>','%3E').replace(' ','%20')
+    m.get_root().header.add_child(folium.Element(
+        f'<title>{_tit_pag}</title>'
+        f'<meta name="description" content="{_desc_pag}">'
+        f'<meta property="og:type" content="website">'
+        f'<meta property="og:title" content="{_tit_pag}">'
+        f'<meta property="og:description" content="{_desc_pag}">'
+        f'<link rel="icon" href="{_fav}">'))
+
+    # ── CSS + JS ────────────────────────────────────────────────────────────────
+    m.get_root().html.add_child(folium.Element(
+        '<style>' + _CSS_MAPA + '</style>'
+        '<script>' + _JS_MAPA.replace('__MAPVAR__', m.get_name()) + '</script>'))
+
+    # Folium engancha jQuery, Bootstrap, Font Awesome y awesome-markers, que este mapa
+    # no usa: son 6 pedidos externos de mas (uno de ellos, netdna.bootstrapcdn.com, es
+    # de un CDN discontinuado). Se sacan del HTML antes de guardar.
+    _CDN_SOBRAN = ('code.jquery.com', 'bootstrap@5', 'bootstrap-glyphicons',
+                   'fontawesome-free', 'leaflet.awesome-markers', 'leaflet.awesome.rotate')
+    _html = m.get_root().render()
+    _lineas = [_l for _l in _html.splitlines()
+               if not (('<script src=' in _l or '<link rel="stylesheet"' in _l)
+                       and any(_d in _l for _d in _CDN_SOBRAN))]
     out_map = OUTPUT_DIR / f'mapa_interactivo_{MES}{_SFX}.html'
-    m.save(str(out_map))
-    print(f'Mapa [{_TIT}] guardado: {out_map.name} ({len(_prods_con_datos)} productos · {len(_pgeo_ref):,} sucs)')"""))
+    out_map.write_text(chr(10).join(_lineas), encoding='utf-8')
+    _mb = out_map.stat().st_size / 1024 / 1024
+    print(f'Mapa [{_TIT}] guardado: {out_map.name} '
+          f'({len(_items_cfg)} productos · {len(_popup_data):,} sucs · {_mb:.1f} MB)')"""))
 
 # ── CELL 18 — CABA RANKINGS (per-producto) ─────────────────────────────────────
 cells.append(cell_code("""\

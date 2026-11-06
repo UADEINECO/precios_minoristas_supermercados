@@ -1,0 +1,315 @@
+﻿necesidad,canasta,ean,desc,marca,rubro,categoria,subcategoria,unidad_fisica,qty_fisica,presentacion,cantidad,precio_unitario,precio_envase,cadenas,provincias,sucursales,cba,confiable
+Arroz,Popular,7791120031557,Arroz Largo Fino 00000 Molinos Ala 1 Kg,Molinos Ala,Almacén,Arroz y Legumbres,Arroz Largo,kg,4.0,1.0,4.0,1878.4,1878.4,5,24,2423,Arroz,True
+Arroz,Media,7791120031564,Arroz Largo Fino 00000 Molinos Ala 500 Gr,Molinos Ala,Almacén,Arroz y Legumbres,Arroz Largo,kg,3.5,0.5,7.0,2123.7,1061.9,5,24,1785,Arroz,True
+Arroz,Ejecutiva,7791120021558,Arroz Doble Carolina Molinos Ala 1 Kg,Molinos Ala,Almacén,Arroz y Legumbres,Arroz Largo,kg,3.0,1.0,3.0,2868.4,2868.4,5,24,1893,Arroz,True
+Arroz,Representativa,7791120037559,Arroz Parboil Molinos Ala 1 Kg,Molinos Ala,Almacén,Arroz y Legumbres,Arroz Largo,kg,3.708,1.0,4.0,1990.0,1990.0,5,24,2418,Arroz,True
+Fideos secos,Popular,7790070336118,Fideos Tallarín N5 Lucchetti 500 Gr,Luchetti,Almacén,Pastas Secas,Pastas Secas,kg,6.0,0.5,12.0,3489.3,1744.6,5,24,2481,Fideos,True
+Fideos secos,Media,7790070320001,Fideos Cabellos de Ángel Matarazzo 500 Gr,Matarazzo,Almacén,Pastas Secas,Pastas Secas,kg,5.0,0.5,10.0,6157.1,3078.6,4,24,2383,Fideos,True
+Fideos secos,Ejecutiva,7790070335982,Fideos Tirabuzón sin Gluten Matarazzo 500 Gr,Matarazzo,Almacén,Pastas Secas,Pastas Secas,kg,4.0,0.5,8.0,9700.0,4850.0,4,24,1405,Fideos,True
+Fideos secos,Representativa,7790070336385,Fideos Spaghetti N7 Lucchetti 500 Gr,Lucchetti,Almacén,Pastas Secas,Pastas Secas,kg,5.3766,0.5,11.0,3489.3,1744.6,5,24,2480,Fideos,True
+Harina de trigo,Popular,7792180139320,Harina 000 Fortificada con Calcio Cañuelas 1 Kg,Cañuelas,Almacén,Harinas,Harina de Trigo,kg,4.0,1.0,4.0,995.0,995.0,5,24,2408,Harina de trigo,True
+Harina de trigo,Media,7790199000020,Harina de Trigo 0000 Morixe 1 Kg,Morixe,Almacén,Harinas,Harina de Trigo,kg,3.0,1.0,3.0,1313.1,1313.1,4,23,2177,Harina de trigo,True
+Harina de trigo,Ejecutiva,7790070562265,Harina 0000 con Vitamina Zinc Favorita 1 Kg,Favorita,Almacén,Harinas,Harina de Trigo,kg,2.0,1.0,2.0,1640.0,1640.0,5,24,2425,Harina de trigo,True
+Harina de trigo,Representativa,7790070562258,Harina 000 con Vitamina Zinc Favorita 1 Kg,Favorita,Almacén,Harinas,Harina de Trigo,kg,3.3371999999999997,1.0,3.0,1188.0,1188.0,5,24,2464,Harina de trigo,True
+Harina de maiz / polenta,Popular,7791120103858,Polenta Instantánea Molinos Ala 500 Gr,Molinos Ala,Almacén,Harinas,Harina de Maíz,kg,0.9,0.5,2.0,1624.4,812.2,4,24,1363,Otras harinas (maiz),True
+Harina de maiz / polenta,Media,7790580138721,Polenta Prestopronta 730 Gr,Prestopronta,Almacén,Harinas,Harina de Maíz,kg,0.6,0.73,1.0,3397.3,2480.0,5,24,2375,Otras harinas (maiz),True
+Harina de maiz / polenta,Ejecutiva,7790580138738,Harina de Maíz Paquete Prestopronta 500 Gr,Prestopronta,Almacén,Harinas,Harina de Maíz,kg,0.4,0.5,1.0,3536.0,1768.0,5,24,2459,Otras harinas (maiz),True
+Harina de maiz / polenta,Representativa,7790580138738,Harina de Maíz Paquete Prestopronta 500 Gr,Prestopronta,Almacén,Harinas,Harina de Maíz,kg,0.6489,0.5,1.5,3536.0,1768.0,5,24,2459,Otras harinas (maiz),True
+Azucar,Popular,7799086000389,Azúcar Domino 1 Kg,Domino,Almacén,Azúcar y Edulcorantes,Azúcar,kg,4.0,1.0,4.0,1455.0,1455.0,4,19,1311,Azucar,True
+Azucar,Media,7798174970016,Azúcar Común Azucel 1 Kg,Azucel,Almacén,Azúcar y Edulcorantes,Azúcar,kg,3.5,1.0,4.0,1509.0,1509.0,5,24,1181,Azucar,True
+Azucar,Ejecutiva,7792540250450,Azúcar Molida Superior Ledesma 1 Kg,Ledesma,Almacén,Azúcar y Edulcorantes,Azúcar,kg,2.5,1.0,2.5,1565.0,1565.0,5,24,2079,Azucar,True
+Azucar,Representativa,7792540250450,Azúcar Molida Superior Ledesma 1 Kg,Ledesma,Almacén,Azúcar y Edulcorantes,Azúcar,kg,3.8007,1.0,4.0,1565.0,1565.0,5,24,2079,Azucar,True
+Aceite de girasol,Popular,7792180001641,Aceite de Girasol Cañuelas 900 Ml,Cañuelas,Almacén,Aceites,Aceite de Girasol,kg,3.7,0.9,4.0,4572.2,4115.0,4,24,2247,Aceite,True
+Aceite de girasol,Media,7790070012050,Aceite de Girasol Cocinero 900 Ml,Cocinero,Almacén,Aceites,Aceite de Girasol,kg,3.2,0.9,4.0,4821.6,4339.5,5,24,2367,Aceite,True
+Aceite de girasol,Ejecutiva,7790272001005,Aceite de Girasol Natura 900 Ml,Natura,Almacén,Aceites,Aceite de Girasol,kg,2.6,0.9,3.0,5152.8,4637.5,5,24,2481,Aceite,True
+Aceite de girasol,Representativa,7798316700808,Aceite de Girasol Legítimo 900 Ml,Legítimo,Almacén,Aceites,Aceite de Girasol,kg,3.708,0.9,4.0,4656.5,4190.9,5,24,2146,Aceite,True
+Aceite de oliva,Media,7790272008394,Aceite de Oliva Extra Vírgen Suave Natura 500 Ml,Natura,Almacén,Aceites,Aceite de Oliva,kg,0.3,0.5,0.5,29820.0,14910.0,4,24,2315,,True
+Aceite de oliva,Ejecutiva,7798080520084,Aceite de Oliva Extra Virgen Vidrio La Toscana 250 Ml,La Toscana,Almacén,Aceites,Aceite de Oliva,kg,0.7,0.25,3.0,40792.0,10198.0,4,24,1547,,True
+Aceite de oliva,Representativa,7790070231864,Aceite de Oliva Cocinero 500 Cc,Cocinero,Almacén,Aceites,Aceite de Oliva,kg,0.25,0.5,0.5,28120.0,14060.0,4,24,2227,,True
+Tomate envasado,Popular,7790088001497,Puré de Tomate en Tetrabrik Alco 520 Gr,Alco,Almacén,Conservas,Tomates y Salsas,kg,2.4,0.52,5.0,2067.3,1075.0,4,22,1060,Hortalizas,True
+Tomate envasado,Media,7793360000157,Puré de Tomate Tetrabrik Salsati La Campagnola 520 Gr,La Campagnola,Almacén,Conservas,Tomates y Salsas,kg,2.2,0.52,4.0,2967.3,1543.0,5,24,2363,Hortalizas,True
+Tomate envasado,Ejecutiva,7790580567101,Tomate Perita Cubeteado en Lata Arcor 400 Gr,Arcor,Almacén,Conservas,Tomates y Salsas,kg,2.0,0.4,5.0,4540.4,1816.1,5,24,1782,Hortalizas,True
+Tomate envasado,Representativa,7790580138868,Puré de Tomate La Campagnola 530 Gr,La Campagnola,Almacén,Conservas,Tomates y Salsas,kg,2.2,0.53,4.0,2492.6,1321.1,5,24,2476,Hortalizas,True
+Arvejas en lata,Popular,7792350067019,Arvejas Secas Remojadas Inalpa 300 Gr,Inalpa,Almacén,Conservas,Conservas de Verdura y Legumbres,kg,0.9,0.3,3.0,2563.3,769.0,5,24,1069,Hortalizas,True
+Arvejas en lata,Media,7797470007426,Arvejas Secas Remojadas Marolio 200 Gr,Marolio,Almacén,Conservas,Conservas de Verdura y Legumbres,kg,0.9,0.2,4.0,4495.0,899.0,4,22,1075,Hortalizas,True
+Arvejas en lata,Ejecutiva,7793360132384,Arvejas Secas Remojadas La Campagnola 300 Gr,La Campagnola,Almacén,Conservas,Conservas de Verdura y Legumbres,kg,0.9,0.3,3.0,5076.7,1523.0,4,23,1547,Hortalizas,True
+Arvejas en lata,Representativa,7790580132392,Arvejas Secas Remojadas sin Conservantes Lata Arcor 300 Gr,Arcor,Almacén,Conservas,Conservas de Verdura y Legumbres,kg,0.9,0.3,3.0,4482.8,1344.8,5,24,2155,Hortalizas,True
+Sal fina,Popular,7790072001014,Sal Fina en Paquete Celusal 500 Gr,Celusal,Almacén,Aderezos,Sal y Pimienta,kg,0.4,0.5,1.0,3098.0,1549.0,5,24,2503,Sal fina,True
+Sal fina,Media,7790072001038,Sal Fina en Salero Celusal 500 Gr,Celusal,Almacén,Aderezos,Sal y Pimienta,kg,0.35,0.5,0.5,8212.0,4106.0,4,23,1741,Sal fina,True
+Sal fina,Ejecutiva,7793433000497,Sal Fina Modificada 66% Menos de Sodio Genser 300 Gr,Genser,Almacén,Aderezos,Sal y Pimienta,kg,0.3,0.3,1.0,19100.0,5730.0,4,24,2347,Sal fina,True
+Sal fina,Representativa,7790072002080,Sal Fina en Estuche Celusal 500 Gr,Celusal,Almacén,Aderezos,Sal y Pimienta,kg,0.37079999999999996,0.5,0.5,3605.6,1802.8,5,24,2498,Sal fina,True
+Condimentos secos,Popular,7790150564844,Pimentón Dulce Sobre Alicante 25 Gr,Alicante,Almacén,Aderezos,Otros Condimentos,kg,0.06,0.025,2.5,41960.0,1049.0,5,24,1959,Condimentos,True
+Condimentos secos,Media,7790150570180,Provenzal Alicante 25 Gr,Alicante,Almacén,Aderezos,Otros Condimentos,kg,0.08,0.025,3.0,55920.0,1398.0,5,24,1961,Condimentos,True
+Condimentos secos,Ejecutiva,7790150540183,Orégano sin TACC Alicante 25 Gr,Alicante,Almacén,Aderezos,Otros Condimentos,kg,0.1,0.025,4.0,63320.0,1583.0,5,24,2434,Condimentos,True
+Condimentos secos,Representativa,7790150465332,Comino Molido Sobre Alicante 25 Gr,Alicante,Almacén,Aderezos,Otros Condimentos,kg,0.07,0.025,3.0,48120.0,1203.0,5,24,1638,Condimentos,True
+Caldo concentrado,Popular,7891000345528,Caldo de Verdura Maggi 114 Gr,Maggi,Almacén,Sopas Caldos y Puré,Caldos,kg,0.12,0.114,1.0,16798.2,1915.0,4,24,2336,Condimentos,True
+Caldo concentrado,Media,7891000345528,Caldo de Verdura Maggi 114 Gr,Maggi,Almacén,Sopas Caldos y Puré,Caldos,kg,0.12,0.114,1.0,16798.2,1915.0,4,24,2336,Condimentos,True
+Caldo concentrado,Ejecutiva,7891000345528,Caldo de Verdura Maggi 114 Gr,Maggi,Almacén,Sopas Caldos y Puré,Caldos,kg,0.1,0.114,1.0,16798.2,1915.0,4,24,2336,Condimentos,True
+Caldo concentrado,Representativa,7891000345528,Caldo de Verdura Maggi 114 Gr,Maggi,Almacén,Sopas Caldos y Puré,Caldos,kg,0.12,0.114,1.0,16798.2,1915.0,4,24,2336,Condimentos,True
+Mayonesa,Popular,7794000007109,Mayonesa Liviana sin TACC Doypack Hellmann's 475 Gr,Hellmann's,Almacén,Aderezos,Mayonesas,kg,0.3,0.475,0.5,5315.8,2525.0,4,24,2361,Condimentos,True
+Mayonesa,Media,7794000006058,Mayonesa Clásica Doypack Hellmanns 950 Gr,Hellmanns,Almacén,Aderezos,Mayonesas,kg,0.45,0.95,0.5,6209.5,5899.0,4,24,2285,Condimentos,True
+Mayonesa,Ejecutiva,7794000007093,Mayonesa Liviana sin TACC Doypack Hellmann's 237 Gr,Hellmann's,Almacén,Aderezos,Mayonesas,kg,0.6,0.237,2.5,7168.8,1699.0,4,24,2361,Condimentos,True
+Mayonesa,Representativa,7791866001364,Mayonesa Doypack Natura 500 Ml,Natura,Almacén,Aderezos,Mayonesas,kg,0.35,0.5,0.5,6080.0,3040.0,5,24,2503,Condimentos,True
+Vinagre,Popular,7790130000058,Vinagre de Alcohol Menoyo 1 Lt,Menoyo,Almacén,Aderezos,Vinagre,kg,0.2,1.0,0.5,1965.0,1965.0,5,24,2306,Vinagre,True
+Vinagre,Media,7790139003173,Vinagre de Alcohol Clásico Casalta 1 Lt,Casalta,Almacén,Aderezos,Vinagre,kg,0.2,0.5,0.5,3643.8,1821.9,5,24,999,Vinagre,True
+Vinagre,Ejecutiva,7790130000027,Vinagre de Manzana Menoyo 500 Cc,Menoyo,Almacén,Aderezos,Vinagre,kg,0.2,0.5,0.5,5050.0,2525.0,5,24,2129,Vinagre,True
+Vinagre,Representativa,7790130000034,Vinagre de Alcohol Menoyo 500 Cc,Menoyo,Almacén,Aderezos,Vinagre,kg,0.18539999999999998,0.5,0.5,2800.0,1400.0,5,24,2264,Vinagre,True
+Yerba mate,Popular,7790070507280,Yerba Mate Selección Nobleza Gaucha 1 Kg,Nobleza Gaucha,Almacén,Infusiones,Yerbas,kg,2.0,1.0,2.0,3990.2,3990.2,4,24,2345,Yerba,True
+Yerba mate,Media,7793704000928,Yerba Suave Playadito 1 Kg,Playadito,Almacén,Infusiones,Yerbas,kg,1.7,1.0,1.5,5072.5,5072.5,5,24,2426,Yerba,True
+Yerba mate,Ejecutiva,7790387013627,Yerba Mate con Palo 4Flex Taragui 500 Gr,Taragui,Almacén,Infusiones,Yerbas,kg,1.3,0.5,2.5,5786.0,2893.0,4,23,2248,Yerba,True
+Yerba mate,Representativa,7792710000182,Yerba Mate sin TACC Amanda 500 Gr,Amanda,Almacén,Infusiones,Yerbas,kg,1.5758999999999999,0.5,3.0,4920.0,2460.0,5,24,2434,Yerba,True
+Cafe,Popular,7790150006320,Café Molido Clásico Bolsa La Virginia 250 Gr,La Virginia,Almacén,Infusiones,Café,kg,0.06,0.25,0.5,24449.3,6112.3,5,24,2429,Cafe,True
+Cafe,Media,7790550022234,Café Molido Tostado Súper Cabrales 250 Gr,Cabrales,Almacén,Infusiones,Café,kg,0.16,0.25,0.5,53554.0,13388.5,5,24,2475,Cafe,True
+Cafe,Ejecutiva,8445291082199,Café Instantáneo Origen Dolca 100 Gr,Dolca,Almacén,Infusiones,Café,kg,0.35,0.1,3.0,93950.0,9395.0,5,24,1874,Cafe,True
+Cafe,Representativa,7790550000157,Café Molido Torrado en Bolsa Cabrales 250 Gr,Cabrales,Almacén,Infusiones,Café,kg,0.09269999999999999,0.25,0.5,29640.0,7410.0,5,24,2482,Cafe,True
+Galletitas de agua,Popular,7790040144095,Galletitas Traviata 540 Gr,Traviata,Almacén,Galletitas,Galletitas Saladas,kg,1.4,0.54,2.5,6110.9,3299.9,5,24,2449,Galletitas de agua,True
+Galletitas de agua,Media,7622201736033,Galletitas Clásicas Cerealitas 212 Gr,Cerealitas,Almacén,Galletitas,Galletitas Saladas,kg,1.3,0.212,6.0,9279.0,1967.1,4,24,2389,Galletitas de agua,True
+Galletitas de agua,Ejecutiva,7798181510212,Galletitas Crackers Smams 150 Gr,Smams,Almacén,Galletitas,Galletitas Saladas,kg,1.1,0.15,7.0,22433.3,3365.0,4,24,2047,Galletitas de agua,True
+Galletitas de agua,Representativa,7790040377806,Galletitas Original Criollitas Pack 3 300 Gr,Criollitas,Almacén,Galletitas,Galletitas Saladas,kg,1.2978,0.1,13.0,20445.9,2044.6,4,24,2380,Galletitas de agua,True
+Galletitas dulces,Popular,7790040143364,Galletitas Surtido Diversión 400 Gr,Diversión,Almacén,Galletitas,Galletitas Dulces,kg,0.8,0.4,2.0,7482.6,2993.0,4,24,2374,Galletitas dulces,True
+Galletitas dulces,Media,7622300829728,Galletitas Chocolate con Relleno de Limón Melba 120 Gr,Melba,Almacén,Galletitas,Galletitas Dulces,kg,1.0,0.12,8.0,12268.5,1472.2,4,24,2337,Galletitas dulces,True
+Galletitas dulces,Ejecutiva,7622201735906,Galletitas con Chips Chocolate Pepitos 119 Gr,Pepitos,Almacén,Galletitas,Galletitas Dulces,kg,1.2,0.119,10.0,18646.7,2219.0,5,24,2482,Galletitas dulces,True
+Galletitas dulces,Representativa,7790040143234,Galletitas Chocolinas Paquete 262 Gr,Chocolinas,Almacén,Galletitas,Galletitas Dulces,kg,0.6489,0.262,2.5,10235.8,2681.8,5,24,2462,Galletitas dulces,True
+Pan de molde,Popular,7793890258752,Pan de Mesa Blanco en Rodajas Finas Lactal 460 Gr,Lactal,Almacén,Panificados,Pan de Molde,kg,0.6,0.46,1.5,9754.1,4486.9,4,23,2177,Pan,True
+Pan de molde,Media,7793890258776,Pan de Mesa Salvado Chico Lactal 330 Gr,Lactal,Almacén,Panificados,Pan de Molde,kg,1.0,0.33,3.0,11939.4,3940.0,4,23,2105,Pan,True
+Pan de molde,Ejecutiva,7793890261486,Pan Integral Bolsa Fargo 400 Gr,Fargo,Almacén,Panificados,Pan de Molde,kg,1.4,0.4,3.0,15062.5,6025.0,4,21,1924,Pan,True
+Pan de molde,Representativa,7793890258769,Pan de Mesa Blanco Chico Lactal 315 Gr,Lactal,Almacén,Panificados,Pan de Molde,kg,3.128625,0.315,10.0,11428.6,3600.0,4,23,2177,Pan,True
+Pan rallado,Popular,7792180004741,Pan Rallado Fortificado Mamá Cocina 500 Gr,Mamá Cocina,Almacén,Panificados,Pan Rallado y Rebozadores,kg,0.5,0.5,1.0,2883.8,1441.9,5,24,2131,,True
+Pan rallado,Media,7790070433169,Pan Rallado Fortificado Preferido 500 Gr,Preferido,Almacén,Panificados,Pan Rallado y Rebozadores,kg,0.5,0.5,1.0,3944.3,1972.2,5,24,2141,,True
+Pan rallado,Ejecutiva,7790070433251,Rebozador Crunch Fortificado Preferido 450 Gr,Preferido,Almacén,Panificados,Pan Rallado y Rebozadores,kg,0.5,0.45,1.0,6888.9,3100.0,4,23,1545,,True
+Pan rallado,Representativa,7790070433176,Pan Rallado Fortificado Preferido 1 Kg,Preferido,Almacén,Panificados,Pan Rallado y Rebozadores,kg,0.5,1.0,0.5,3800.0,3800.0,5,24,2118,,True
+Dulce de leche,Popular,7790244001453,Dulce de Leche Tradicional Artesanal San Ignacio 400 Gr,San Ignacio,Frescos,Lácteos,Dulce de Leche,kg,0.45,0.4,1.0,9337.5,3735.0,5,24,1442,Dulces,True
+Dulce de leche,Media,7790742067005,Dulce de Leche Repostero La Serenísima 400 Gr,La Serenísima,Frescos,Lácteos,Dulce de Leche,kg,0.5,0.4,1.0,10750.0,4300.0,5,24,2466,Dulces,True
+Dulce de leche,Ejecutiva,7794820902943,Dulce de Leche Repostero Milkaut 400 Gr,Milkaut,Frescos,Lácteos,Dulce de Leche,kg,0.55,0.4,1.5,12375.0,4950.0,5,24,874,Dulces,True
+Dulce de leche,Representativa,7790742625304,Dulce de Leche Clásico La Serenísima 400 Gr,La Serenísima,Frescos,Lácteos,Dulce de Leche,kg,0.45,0.4,1.0,9650.0,3860.0,5,24,2488,Dulces,True
+Mermelada,Popular,7790580132163,Mermelada Durazno Arcor 454 Gr,Arcor,Almacén,Mermeladas y Dulces,Mermeladas,kg,0.35,0.454,1.0,7268.3,3299.8,5,24,2467,Dulces,True
+Mermelada,Media,7793360131516,Mermelada de Durazno Bc La Campagnola 390 Gr,La Campagnola,Almacén,Mermeladas y Dulces,Mermeladas,kg,0.4,0.39,1.0,10666.7,4160.0,5,24,2463,Dulces,True
+Mermelada,Ejecutiva,7793360131561,Mermelada Arándanos Bc La Campagnola 390 Gr,Bc La Campagnola,Almacén,Mermeladas y Dulces,Mermeladas,kg,0.45,0.39,1.0,14410.3,5620.0,4,23,2226,Dulces,True
+Mermelada,Representativa,7793360131547,Mermelada de Ciruela Bc 390 Gr,Bc,Almacén,Mermeladas y Dulces,Mermeladas,kg,0.35,0.39,1.0,10666.7,4160.0,5,24,2459,Dulces,True
+Cacao / chocolatada en polvo,Popular,7790380023401,Polvo de Cacao Toddy 180 Gr,Toddy,Almacén,Infusiones,Cacao,kg,0.4,0.18,2.0,12616.7,2271.0,5,24,1962,,True
+Cacao / chocolatada en polvo,Media,8445290274243,Cacao en Polvo Nescao 150 Gr,Nescao,Almacén,Infusiones,Cacao,kg,0.5,0.15,3.0,15866.7,2380.0,5,24,2289,,True
+Cacao / chocolatada en polvo,Ejecutiva,8445290559975,Cacao Menos Azúcar Nesquik 300 Gr,Nesquik,Almacén,Infusiones,Cacao,kg,0.6,0.3,2.0,30316.7,9095.0,4,24,1325,,True
+Cacao / chocolatada en polvo,Representativa,8445291121843,Polvo Chocolatado Nesquik 150 Gr,Nesquik,Almacén,Infusiones,Cacao,kg,0.4,0.15,2.5,17933.3,2690.0,5,24,2451,,True
+Cereal de desayuno,Media,7896004004921,Copos de Maíz Azucarados Zucaritas 240 Gr,Zucaritas,Almacén,Cereales,Cereales,kg,0.4,0.24,1.5,13632.0,3271.7,4,24,2017,,True
+Cereal de desayuno,Ejecutiva,7702103751416,Aritos de Cereal Frutados Froot Loops 195 Gr,Froot Loops,Almacén,Cereales,Cereales,kg,0.8,0.195,4.0,22580.1,4403.1,4,24,2052,,True
+Cereal de desayuno,Representativa,7790199604587,Avena Tradicional Morixe 400 Gr,Morixe,Almacén,Cereales,Cereales,kg,0.3,0.4,0.5,4849.0,1939.6,5,24,2327,,True
+Alfajor,Popular,77991584,Alfajor Triple de Chocolate Fantoche 85 Gr,Fantoche,Almacén,Golosinas,Alfajores,kg,0.35,0.085,4.0,20382.4,1732.5,5,24,1978,,True
+Alfajor,Media,7790040133587,Alfajor Minitorta Clásica Águila 69 Gr,Águila,Almacén,Golosinas,Alfajores,kg,0.4,0.069,6.0,34492.8,2380.0,5,24,2408,,True
+Alfajor,Ejecutiva,7790070418203,Alfajor de Arroz Dulce de Leche Chocoarroz 22 Gr,Chocoarroz,Almacén,Golosinas,Alfajores,kg,0.45,0.022,20.0,75181.8,1654.0,4,24,2373,,True
+Alfajor,Representativa,77903860,Alfajor Triple Torta Terrabusi 70 Gr,Terrabusi,Almacén,Golosinas,Alfajores,kg,0.35,0.07,5.0,30285.7,2120.0,4,24,2401,,True
+Chocolate en tableta,Media,80052760,Tableta de Chocolate Kinder Bueno 43 Gr,Kinder,Almacén,Golosinas,Chocolates,kg,0.15,0.043,3.0,74627.9,3209.0,5,24,2460,,True
+Chocolate en tableta,Ejecutiva,7622300631574,Chocolate con Relleno Oreo Milka 100 Gr,Milka,Almacén,Golosinas,Chocolates,kg,0.3,0.1,3.0,98800.0,9880.0,5,24,1533,,True
+Chocolate en tableta,Representativa,7790580607210,Chocolate Leche Arcor 25 Gr,Arcor,Almacén,Golosinas,Chocolates,kg,0.1,0.025,4.0,66000.0,1650.0,4,24,2673,,True
+Snack salado,Popular,7790310985366,Papas Fritas Clásicas Pehuamar 135 Gr,Pehuamar,Almacén,Snacks,Papas Fritas,kg,0.15,0.135,1.0,29037.0,3920.0,5,24,2363,,True
+Snack salado,Media,7790310985465,Papas Fritas Clásicas Lays 134 Gr,Lays,Almacén,Snacks,Papas Fritas,kg,0.25,0.134,2.0,39143.7,5245.2,5,24,2454,,True
+Snack salado,Ejecutiva,7896004009155,Papas Fritas Originales Pringles 104 Gr,Pringles,Almacén,Snacks,Papas Fritas,kg,0.35,0.104,3.0,54326.9,5650.0,4,24,2234,,True
+Snack salado,Representativa,7790310985458,Papas Fritas Clásicas Lays 85 Gr,Lays,Almacén,Snacks,Papas Fritas,kg,0.18,0.085,2.0,45294.1,3850.0,5,24,2453,,True
+Atun / conserva de pescado,Media,7790580131357,Atún en Aceite Libre de Gluten sin TACC La Campagnola 170 Gr,La Campagnola,Almacén,Conservas,Conservas de Pescado,kg,0.35,0.17,2.0,34520.8,5868.5,5,24,2402,,True
+Atun / conserva de pescado,Ejecutiva,7790580131364,Atún al Natural Libre de Gluten sin TACC La Campagnola 170 Gr,La Campagnola,Almacén,Conservas,Conservas de Pescado,kg,0.5,0.17,3.0,34746.5,5906.9,5,24,2448,,True
+Atun / conserva de pescado,Representativa,7790580131364,Atún al Natural Libre de Gluten sin TACC La Campagnola 170 Gr,La Campagnola,Almacén,Conservas,Conservas de Pescado,kg,0.3,0.17,2.0,34746.5,5906.9,5,24,2448,,True
+Leche,Popular,7790742192103,Leche Descremada Sachet 1Casanto 1 Lt,Casanto,Frescos,Lácteos,Leches,kg,22.0,1.0,22.0,1865.0,1865.0,5,24,2238,Leche,True
+Leche,Media,7790742363008,Leche Larga Vida Entera Clásica 3% La Serenisima 1 Lt,La Serenisima,Frescos,Lácteos,Leches,kg,27.0,1.0,27.0,2802.3,2802.3,5,24,2454,Leche,True
+Leche,Ejecutiva,7790742358608,Leche Descremada Protein Larga Vida Uat La Serenisima 1 Lt,La Serenísima,Frescos,Lácteos,Leches,kg,31.0,1.0,31.0,3010.2,3010.2,5,24,2455,Leche,True
+Leche,Representativa,7790742333605,Leche UAT Parcialmente Descremada Zero Lactos Serenísima 1 Lt,La Serenísima,Frescos,Lácteos,Leches,kg,28.644299999999998,1.0,29.0,2999.0,2999.0,5,24,2472,Leche,True
+Yogur,Popular,7793913013535,Yogur Parcialmente Descremado Vainilla Tregar 125 Gr,Tregar,Frescos,Lácteos,Yogures,kg,1.0,0.125,8.0,9200.0,1150.0,5,24,2432,Yogur,True
+Yogur,Media,7791337007246,Yogur Firme Descremado con Colágeno Vainilla Pote Ser 190 Gr,Ser,Frescos,Lácteos,Yogures,kg,2.5,0.19,13.0,15000.0,2850.0,5,24,2456,Yogur,True
+Yogur,Ejecutiva,7791337008564,Yogur Batido Parcialmente Descremado Vainilla con Calcio Ser 120 Gr,Ser,Frescos,Lácteos,Yogures,kg,4.0,0.12,33.0,20908.3,2509.0,5,24,2424,Yogur,True
+Yogur,Representativa,7791337008694,Yogur Bebible Frutilla Danonino 185 Gr,Danonino,Frescos,Lácteos,Yogures,kg,1.7612999999999999,0.185,10.0,17594.6,3255.0,5,24,2428,Yogur,True
+Manteca / margarina,Popular,7791620187778,Margarina Dorada Dánica 210 Gr,Dánica,Frescos,Lácteos,Mantecas y Margarinas,kg,0.15,0.21,0.5,13423.8,2819.0,5,24,2471,Manteca,True
+Manteca / margarina,Media,7790398100088,Manteca Calidad Extra La Paulina 200 Gr,La Paulina,Frescos,Lácteos,Mantecas y Margarinas,kg,0.25,0.2,1.0,22595.0,4519.0,5,24,2437,Manteca,True
+Manteca / margarina,Ejecutiva,7794820903292,Manteca Calidad Extra Milkaut 100 Gr,Milkaut,Frescos,Lácteos,Mantecas y Margarinas,kg,0.4,0.1,4.0,26350.0,2635.0,5,24,1449,Manteca,True
+Manteca / margarina,Representativa,7793940054006,Manteca La Serenísima 200 Gr,La Serenísima,Frescos,Lácteos,Mantecas y Margarinas,kg,0.18539999999999998,0.2,1.0,24184.5,4836.9,5,24,2483,Manteca,True
+Queso untable,Popular,7791337061439,Queso Untable Light La Serenisima 290 Gr,La Serenisima,Frescos,Fiambrería,Quesos Untables,kg,0.3,0.29,1.0,14258.6,4135.0,5,24,2325,Queso,True
+Queso untable,Media,7794990878925,Queso Untable Fundido con Jamón La Paulina 190 Gr,La Paulina,Frescos,Fiambrería,Quesos Untables,kg,0.45,0.19,2.5,15820.6,3005.9,5,24,1757,Queso,True
+Queso untable,Ejecutiva,7791564012488,Queso Untable Jamón Adler 100 Gr,Adler,Frescos,Fiambrería,Quesos Untables,kg,0.6,0.1,6.0,32055.0,3205.5,5,24,1647,Queso,True
+Queso untable,Representativa,7791337061422,Queso Untable Entero La Serenisima 290 Gr,La Serenisima,Frescos,Fiambrería,Quesos Untables,kg,0.35,0.29,1.0,14258.6,4135.0,5,24,2324,Queso,True
+Crema de leche,Media,7798338291070,Crema de Leche Clásica para Cocinar Las Tres Niñas 200 Ml,Las Tres Niñas,Frescos,Lácteos,Crema de Leche,kg,0.25,0.2,1.0,14100.0,2820.0,5,24,2445,,True
+Crema de leche,Ejecutiva,7790742011701,Crema de Leche Uat Tetra Top La Serenísima 200 Ml,La Serenísima,Frescos,Lácteos,Crema de Leche,kg,0.45,0.2,2.0,17500.0,3500.0,5,24,2437,,True
+Crema de leche,Representativa,7790742141101,Crema de Leche Uat Tetra Top La Serenísima 330 Ml,La Serenísima,Frescos,Lácteos,Crema de Leche,kg,0.2,0.33,0.5,15693.9,5179.0,5,24,2443,,True
+Salchichas,Popular,7790625010401,Salchicha Viena 66 190 Gr,66,Frescos,Fiambrería,Salchichas,kg,0.45,0.19,2.5,9605.3,1825.0,5,24,1598,Fiambres,True
+Salchichas,Media,7790360970053,Salchichas Kids Swift Flowpack 190 Gr,Swift,Frescos,Fiambrería,Salchichas,kg,0.45,0.19,2.5,13052.6,2480.0,5,24,1998,Fiambres,True
+Salchichas,Ejecutiva,7790360970053,Salchichas Kids Swift Flowpack 190 Gr,Swift,Frescos,Fiambrería,Salchichas,kg,0.4,0.19,2.0,13052.6,2480.0,5,24,1998,Fiambres,True
+Salchichas,Representativa,7790360970053,Salchichas Kids Swift Flowpack 190 Gr,Swift,Frescos,Fiambrería,Salchichas,kg,0.45,0.19,2.5,13052.6,2480.0,5,24,1998,Fiambres,True
+Pasta fresca,Media,7790070621863,Ravioles Ricota Mozzarella Danbo Parmesano La Salteña 450 Gr,La Salteña,Frescos,Pastas y Tapas,Pastas Rellenas,kg,0.5,0.45,1.0,9555.6,4300.0,5,24,2186,,True
+Pasta fresca,Ejecutiva,7792390620700,Capelletini de Carne Giacomo 500 Gr,Giacomo,Frescos,Pastas y Tapas,Pastas Rellenas,kg,0.9,0.5,2.0,10993.3,5496.7,4,24,885,,True
+Pasta fresca,Representativa,7790070621870,Ravioles Jamón y Mozzarella La Salteña 450 Gr,La Salteña,Frescos,Pastas y Tapas,Pastas Rellenas,kg,0.4,0.45,1.0,9555.6,4300.0,5,24,2182,,True
+Tapas de empanada,Popular,7790070622037,Tapa para Pascualina Criolla La Salteña 400 Gr,La Salteña,Frescos,Pastas y Tapas,Tapas,kg,0.4,0.4,1.0,7000.0,2800.0,5,24,2472,,True
+Tapas de empanada,Media,7790070622037,Tapa para Pascualina Criolla La Salteña 400 Gr,La Salteña,Frescos,Pastas y Tapas,Tapas,kg,0.4,0.4,1.0,7000.0,2800.0,5,24,2472,,True
+Tapas de empanada,Ejecutiva,7790070622037,Tapa para Pascualina Criolla La Salteña 400 Gr,La Salteña,Frescos,Pastas y Tapas,Tapas,kg,0.4,0.4,1.0,7000.0,2800.0,5,24,2472,,True
+Tapas de empanada,Representativa,7790070622044,Tapa para Pascualina Hojaldradas La Salteña 400 Gr,La Salteña,Frescos,Pastas y Tapas,Tapas,kg,0.4,0.4,1.0,7000.0,2800.0,5,24,2465,,True
+Postre / flan,Media,7791337008663,Postre Frutilla Pote Danonino 80.5 Gr,Danonino,Frescos,Lácteos,Postres y Flanes,kg,0.4,0.0805,5.0,16149.1,1300.0,5,24,2408,,True
+Postre / flan,Ejecutiva,7791337008106,Postre de Dulce de Leche con Crema Pote Danette 100 Gr,Danette,Frescos,Lácteos,Postres y Flanes,kg,0.7,0.1,7.0,27150.0,2715.0,5,24,2434,,True
+Postre / flan,Representativa,7791337008656,Postre Vainilla Pote Danonino 80.5 Gr,Danonino,Frescos,Lácteos,Postres y Flanes,kg,0.3,0.0805,4.0,16149.1,1300.0,5,24,2391,,True
+Hamburguesas congeladas,Popular,7790360967411,Hamburguesas Clásicas XL Swift 250 Gr,Swift,Congelados,Hamburguesas,Hamburguesas,kg,0.4,0.25,1.5,29036.0,7259.0,5,24,889,,True
+Hamburguesas congeladas,Media,7790360967701,Hamburguesa Tipo Casera Swift 240 Gr,Swift,Congelados,Hamburguesas,Hamburguesas,kg,0.6,0.24,2.5,31574.4,7577.9,5,24,2435,,True
+Hamburguesas congeladas,Ejecutiva,7790360967701,Hamburguesa Tipo Casera Swift 240 Gr,Swift,Congelados,Hamburguesas,Hamburguesas,kg,0.8,0.24,3.0,31574.4,7577.9,5,24,2435,,True
+Hamburguesas congeladas,Representativa,7790360967701,Hamburguesa Tipo Casera Swift 240 Gr,Swift,Congelados,Hamburguesas,Hamburguesas,kg,0.5,0.24,2.0,31574.4,7577.9,5,24,2435,,True
+Milanesas / nuggets de pollo,Popular,7891515629458,Formitas de Pollo Congelado Sadia 400 Gr,Sadia,Congelados,Prefritos,Prefritos,kg,0.4,0.4,1.0,18587.5,7435.0,4,24,1564,,True
+Milanesas / nuggets de pollo,Media,7790070035950,Bocaditos de Pollo Rebozados +100 Gr Gratis Patitas 1.1 Kg,Patitas,Congelados,Prefritos,Prefritos,kg,0.6,1.1,0.5,23318.2,25650.0,5,24,1790,,True
+Milanesas / nuggets de pollo,Ejecutiva,7790070034410,Nuggets de Pollo Bolsa Granja Del Sol 400 Gr,Granja Del Sol,Congelados,Prefritos,Prefritos,kg,0.8,0.4,2.0,27161.0,10864.4,5,24,2360,,True
+Milanesas / nuggets de pollo,Representativa,7790070035936,Bocaditos de Pollo Rebozados Patitas 400 Gr,Patitas,Congelados,Prefritos,Prefritos,kg,0.5,0.4,1.0,23377.5,9351.0,5,24,2416,,True
+Vegetales congelados,Media,7790070036278,Espinaca Congelada Granja Del Sol 500 Gr,Granja Del Sol,Congelados,Vegetales,Vegetales,kg,0.4,0.5,1.0,11198.0,5599.0,5,24,2341,,True
+Vegetales congelados,Ejecutiva,7790070036308,Brócoli Congelado Granja Del Sol 400 Gr,Granja Del Sol,Congelados,Vegetales,Vegetales,kg,0.7,0.4,1.5,15122.5,6049.0,5,24,1093,,True
+Vegetales congelados,Representativa,7790670052586,Brocoli Congelado Green Life 450 Gr,Green Life,Congelados,Vegetales,Vegetales,kg,0.3,0.45,0.5,13144.4,5915.0,5,24,1518,,True
+Gaseosa cola,Popular,7790639003437,Gaseosa Cola Classic Cunnington 2.25 Lt,Cunnington,Bebidas,Gaseosas,Gaseosa Cola,kg,6.0,2.25,2.5,1092.9,2459.1,4,23,2141,Bebidas no alcoholicas,True
+Gaseosa cola,Media,7791813828464,Gaseosa Cola Pepsi Black 2 Lt,Pepsi,Bebidas,Gaseosas,Gaseosa Cola,kg,7.0,2.0,4.0,2274.8,4549.5,4,24,2370,Bebidas no alcoholicas,True
+Gaseosa cola,Ejecutiva,7790895000997,Coca Cola Sabor Original 2.25 Lt,Coca Cola,Bebidas,Gaseosas,Gaseosa Cola,kg,8.0,2.25,4.0,2586.1,5818.8,5,23,2219,Bebidas no alcoholicas,True
+Gaseosa cola,Representativa,7791813888468,Gaseosa Cola Pepsi 2 Lt,Pepsi,Bebidas,Gaseosas,Gaseosa Cola,kg,5.863275000000001,2.0,3.0,2275.0,4550.0,5,24,2475,Bebidas no alcoholicas,True
+Gaseosa lima-limon,Popular,7790639003468,Gaseosa Lima Limón Classic Cunnington 2.25 Lt,Cunnington,Bebidas,Gaseosas,Gaseosa Lima Limón,kg,2.5,2.25,1.0,1222.2,2750.0,5,24,2201,Bebidas no alcoholicas,True
+Gaseosa lima-limon,Media,7790895000447,Gaseosa Sprite 1.5 Lt,Sprite,Bebidas,Gaseosas,Gaseosa Lima Limón,kg,3.0,1.5,2.0,2593.3,3890.0,4,24,1745,Bebidas no alcoholicas,True
+Gaseosa lima-limon,Ejecutiva,7790895000829,Gaseosa Sprite 500 Cc,Sprite,Bebidas,Gaseosas,Gaseosa Lima Limón,kg,3.5,0.5,7.0,3802.0,1901.0,4,24,1723,Bebidas no alcoholicas,True
+Gaseosa lima-limon,Representativa,7790895001000,Gaseosa Sprite 2.25 Lt,Sprite,Bebidas,Gaseosas,Gaseosa Lima Limón,kg,2.665125,2.25,1.0,2586.1,5818.8,5,24,2508,Bebidas no alcoholicas,True
+Jugo en polvo,Popular,7622201735685,Jugo en Polvo Sabor Limón Dulce Tang 15 Gr,Tang,Bebidas,Jugos,En Polvo,kg,0.2,0.015,13.0,36666.7,550.0,5,24,2282,Bebidas no alcoholicas,True
+Jugo en polvo,Media,7622201702656,Jugo en Polvo Sabor Limonada Clight 8 Gr,Clight,Bebidas,Jugos,En Polvo,kg,0.15,0.008,19.0,72500.0,580.0,5,24,2279,Bebidas no alcoholicas,True
+Jugo en polvo,Ejecutiva,7622201703080,Jugo en Polvo Sabor Manzana Deliciosa Clight 7 Gr,Clight,Bebidas,Jugos,En Polvo,kg,0.1,0.007,14.0,82857.1,580.0,5,24,2273,Bebidas no alcoholicas,True
+Jugo en polvo,Representativa,7622201705961,Jugo en Polvo Sabor Naranja Tang 15 Gr,Tang,Bebidas,Jugos,En Polvo,kg,0.15,0.015,10.0,36666.7,550.0,5,24,2272,Bebidas no alcoholicas,True
+Agua mineral,Popular,7795930000543,Agua Mineral Neste Purez Vital 2.25 Lt,Nestlé,Bebidas,Aguas,Agua sin Gas,kg,6.0,2.25,2.5,813.2,1829.6,4,24,1859,Bebidas no alcoholicas,True
+Agua mineral,Media,7795930000543,Agua Mineral Neste Purez Vital 2.25 Lt,Nestlé,Bebidas,Aguas,Agua sin Gas,kg,10.0,2.25,4.0,813.2,1829.6,4,24,1859,Bebidas no alcoholicas,True
+Agua mineral,Ejecutiva,7795930000543,Agua Mineral Neste Purez Vital 2.25 Lt,Nestlé,Bebidas,Aguas,Agua sin Gas,kg,14.0,2.25,6.0,813.2,1829.6,4,24,1859,Bebidas no alcoholicas,True
+Agua mineral,Representativa,7795930000543,Agua Mineral Neste Purez Vital 2.25 Lt,Nestlé,Bebidas,Aguas,Agua sin Gas,kg,2.1321000000000003,2.25,1.0,813.2,1829.6,4,24,1859,Bebidas no alcoholicas,True
+Agua saborizada,Media,7798062548679,Agua Saborizada Pomelo Sin Gas Levité 1.5 Lt,Levité,Bebidas,Aguas,Agua Saborizada,kg,4.0,1.5,2.5,1891.7,2837.5,4,24,2448,,True
+Agua saborizada,Ejecutiva,7798062548686,Agua Saborizada Pomelo sin Gas Villa Del Sur Levité 500 Cc,Levité,Bebidas,Aguas,Agua Saborizada,kg,8.0,0.5,16.0,4120.0,2060.0,5,24,2446,,True
+Agua saborizada,Representativa,7790895640483,Agua Saborizada Manzana sin Gas Aquarius 1.5 Lt,Aquarius,Bebidas,Aguas,Agua Saborizada,kg,3.0,1.5,2.0,2075.9,3113.9,5,24,2577,,True
+Cerveza,Popular,7792798007387,Cerveza Rubia Cristal Quilmes 1 Lt,Quilmes,Bebidas,Cerveza,Rubias,kg,2.0,1.0,2.0,4580.0,4580.0,5,23,2328,Bebidas alcoholicas,True
+Cerveza,Media,7792798010561,Cerveza Blanca Botella Stella Artois 975 Cc,Stella Artois,Bebidas,Cerveza,Rubias,kg,3.0,0.975,3.0,6993.8,6819.0,5,23,2314,Bebidas alcoholicas,True
+Cerveza,Ejecutiva,7792798014873,Cerveza Corona 330 Ml,Corona,Bebidas,Cerveza,Rubias,kg,4.5,0.33,14.0,10909.1,3600.0,4,24,2348,Bebidas alcoholicas,True
+Cerveza,Representativa,7792798003716,Cerveza en Botella No Retornable Corona 710 Cc,Corona,Bebidas,Cerveza,Rubias,kg,2.0023199999999997,0.71,3.0,10538.7,7482.5,5,24,2337,Bebidas alcoholicas,True
+Vino,Popular,7790314080159,Vino Malbec Estancia Mendoza 750 Cc,Estancia Mendoza,Bebidas,Vinos y Espumantes,Tintos,kg,1.0,0.75,1.5,5466.7,4100.0,4,24,2311,Bebidas alcoholicas,True
+Vino,Media,7798074864675,Vino Tinto Malbec Portillo 750 Ml,Portillo,Bebidas,Vinos y Espumantes,Tintos,kg,1.5,0.75,2.0,9115.1,6836.3,5,24,2481,Bebidas alcoholicas,True
+Vino,Ejecutiva,7791203001231,Vino Tinto Malbec Luigi Bosca 750 Cc,Luigi Bosca,Bebidas,Vinos y Espumantes,Tintos,kg,2.25,0.75,3.0,24137.5,18103.1,5,24,2346,Bebidas alcoholicas,True
+Vino,Representativa,7791728248265,Vino Tinto Dulce Santa Julia 750 Ml,Santa Julia,Bebidas,Vinos y Espumantes,Tintos,kg,1.33488,0.75,2.0,11666.0,8749.5,5,24,2460,Bebidas alcoholicas,True
+Aperitivo / fernet,Media,7790290101459,Aperitivo Fernet Vittone 750 Cc,Vittone,Bebidas,Aperitivos,Aperitivos,kg,0.75,0.75,1.0,9000.0,6750.0,4,24,2374,,True
+Aperitivo / fernet,Ejecutiva,7790290101602,Fernet Branca 750 Ml,Branca,Bebidas,Aperitivos,Aperitivos,kg,1.5,0.75,2.0,24533.3,18400.0,5,24,2482,,True
+Aperitivo / fernet,Representativa,7791200000626,Aperitivo Cynar 750 Ml,Cynar,Bebidas,Aperitivos,Aperitivos,kg,0.5,0.75,0.5,17855.1,13391.3,5,24,2491,,True
+Detergente de vajilla,Popular,7791290794269,Detergente Líquido Ultra Limón Doyoack Ala 450 Ml,Ala,Limpieza,Limpieza de Cocina,Detergentes,kg,1.5,0.45,3.0,7200.0,3240.0,5,24,1666,,True
+Detergente de vajilla,Media,7791290794085,Detergente Líquido Bioactive Limón Doypack Cif 450 Ml,Cif,Limpieza,Limpieza de Cocina,Detergentes,kg,1.8,0.45,4.0,8555.6,3850.0,4,24,2330,,True
+Detergente de vajilla,Ejecutiva,7791290794054,Detergente Líquido Bioactive Limón Cif 300 Ml,Cif,Limpieza,Limpieza de Cocina,Detergentes,kg,2.2,0.3,7.0,9000.0,2700.0,5,24,2656,,True
+Detergente de vajilla,Representativa,7791290794115,Detergente Líquido Bioactive Lima Cif 500 Ml,Cif,Limpieza,Limpieza de Cocina,Detergentes,kg,1.6,0.5,3.0,7778.0,3889.0,5,24,2466,,True
+Jabon liquido para ropa,Popular,7791290795112,Jabón Líquido para Ropa Limón Doypack Granby 800 Ml,Granby,Limpieza,Limpieza de Ropa,Jabones liquidos,kg,2.0,0.8,2.5,3030.1,2424.1,4,24,1750,,True
+Jabon liquido para ropa,Media,7791290795259,Jabón Líquido para Ropa Fina Doypack Ala 450 Ml,Ala,Limpieza,Limpieza de Ropa,Jabones liquidos,kg,3.0,0.45,7.0,8422.2,3790.0,5,24,2278,,True
+Jabon liquido para ropa,Ejecutiva,7791290796409,Jabón Liquido Limpieza Activo Skip 800 Ml,Skip,Limpieza,Limpieza de Ropa,Jabones liquidos,kg,4.0,0.8,5.0,16562.5,13250.0,5,24,2325,,True
+Jabon liquido para ropa,Representativa,7791290792814,Jabón Líquido para Ropa Bio Encimas Skip 800 Ml,Skip,Limpieza,Limpieza de Ropa,Jabones liquidos,kg,2.5,0.8,3.0,5931.2,4745.0,5,24,2645,,True
+Jabon en polvo,Popular,7791290792142,Jabón en Polvo Matic Mañana de Sol Ala 800 Gr,Ala,Limpieza,Limpieza de Ropa,Jabón en Polvo,kg,1.5,0.8,2.0,4812.5,3850.0,5,24,2248,,True
+Jabon en polvo,Media,7791290796577,Jabón en Polvo mas Blancos Ala 600 Gr,Ala,Limpieza ,Limpieza de Ropa,Jabón en Polvo,kg,1.0,0.6,1.5,6483.3,3890.0,4,24,1438,,True
+Jabon en polvo,Ejecutiva,7791290796577,Jabón en Polvo mas Blancos Ala 600 Gr,Ala,Limpieza ,Limpieza de Ropa,Jabón en Polvo,kg,0.5,0.6,1.0,6483.3,3890.0,4,24,1438,,True
+Jabon en polvo,Representativa,7791290792050,Jabón en Polvo Lavado a Mano Ala 800 Gr,Ala,Limpieza,Limpieza de Ropa,Jabón en Polvo,kg,1.2,0.8,1.5,4862.5,3890.0,5,24,2110,,True
+Jabon en pan,Popular,7794218106328,Jabón en Pan con Glicerina Argentino 200 Gr,Argentino,Limpieza,Limpieza de Ropa,Jabón en Pan,kg,0.6,0.2,3.0,5807.1,1161.4,5,22,1143,,True
+Jabon en pan,Media,7794218106854,Jabón Blanco Argentino 150 Gr,Argentino,Limpieza,Limpieza de Ropa,Jabón en Pan,kg,0.4,0.15,2.5,6666.7,1000.0,4,24,1151,,True
+Jabon en pan,Ejecutiva,7794218106854,Jabón Blanco Argentino 150 Gr,Argentino,Limpieza,Limpieza de Ropa,Jabón en Pan,kg,0.2,0.15,1.5,6666.7,1000.0,4,24,1151,,True
+Jabon en pan,Representativa,7794218106854,Jabón Blanco Argentino 150 Gr,Argentino,Limpieza,Limpieza de Ropa,Jabón en Pan,kg,0.5,0.15,3.0,6666.7,1000.0,4,24,1151,,True
+Suavizante,Media,7791290793682,Suavizante para Ropa Clásuci Doypack Comfort 900 Ml,Comfort,Limpieza,Limpieza de Ropa,Suavizante,kg,1.5,0.9,1.5,5116.1,4604.5,5,24,2478,,True
+Suavizante,Ejecutiva,7891150000971,Suavizante para Ropa Concentrado Cuidado Intesivo Comfor 500 Ml,Comfort,Limpieza,Limpieza de Ropa,Suavizante,kg,2.5,0.5,5.0,18126.0,9063.0,5,24,2504,,True
+Suavizante,Representativa,7791290793583,Suavizante para Ropa Concentrado Cuidado Esencial Doypack Comfort 450 Ml,Comfort,Limpieza,Limpieza de Ropa,Suavizante,kg,1.2,0.45,2.5,16333.3,7350.0,5,24,2046,,True
+Lavandina,Popular,7798131250380,Lavandina Aditivada Naranja Héroe 1 Lt,Héroe,Limpieza,Lavandina,Lavandina Líquida,kg,3.0,1.0,3.0,1100.0,1100.0,5,22,1420,,True
+Lavandina,Media,7793253003722,Lavandina Lavanda Triple Poder Ayudín 2 Lt,Ayudín,Limpieza,Lavandina,Lavandina Líquida,kg,3.0,2.0,1.5,1820.0,3640.0,5,24,2380,,True
+Lavandina,Ejecutiva,7793253003784,Lavandina Anti-splash Tradicional Ayudín 2 Lt,Ayudín,Limpieza,Lavandina,Lavandina Líquida,kg,2.5,2.0,1.0,2156.0,4312.0,5,24,877,,True
+Lavandina,Representativa,7790132098459,Lavandina Concentrada Ayudín 1 Lt,Ayudín,Limpieza,Lavandina,Lavandina Líquida,kg,3.0,1.0,3.0,1307.5,1307.5,5,24,2480,,True
+Limpiador de pisos,Popular,7793253003517,Limpiador Desinfectante Líquido Lavanda Poett 1.8 Lt,Poett,Limpieza,Limpieza Piso y Muebles,Limpiadores Piso,kg,1.5,1.8,1.0,2527.8,4550.0,5,24,2465,,True
+Limpiador de pisos,Media,7791130683661,Limpiador Líquido Marina Procenex 900 Cc,Procenex,Limpieza,Limpieza Piso y Muebles,Limpiadores Piso,kg,2.0,0.9,2.0,2900.0,2610.0,5,24,2467,,True
+Limpiador de pisos,Ejecutiva,7790520024954,Limpiador Líquido Desinfectante Lavanda Doypack Lysoform 420 Cc,Lysoform,Limpieza,Limpieza Piso y Muebles,Limpiadores Piso,kg,2.5,0.42,6.0,6940.5,2915.0,5,24,1619,,True
+Limpiador de pisos,Representativa,7793253003548,Limpiador Líquido Primavera Poett 900 Ml,Poett,Limpieza,Limpieza Piso y Muebles,Limpiadores Piso,kg,1.8,0.9,2.0,2877.8,2590.0,5,24,2490,,True
+Desinfectante de bano,Media,7791130963299,Limpiador Líquido Baño Doypack Harpic 420 Ml,Harpic,Limpieza,Limpieza de Baño,Desinfectantes de Baño,kg,0.7,0.42,1.5,7119.0,2990.0,4,24,1811,,True
+Desinfectante de bano,Ejecutiva,7791130681384,Quita Sarro Desinfectante en Gel Harpic 500 Ml,Harpic,Limpieza,Limpieza de Baño,Desinfectantes de Baño,kg,1.0,0.5,2.0,13180.0,6590.0,4,24,2371,,True
+Desinfectante de bano,Representativa,7791290795600,Limpiador Líquido Baño Expert Doypack Cif 450 Ml,Cif,Limpieza,Limpieza de Baño,Desinfectantes de Baño,kg,0.6,0.45,1.5,5571.1,2507.0,4,24,2367,,True
+Papel higienico,Popular,7790250016182,Papel Higiénico Fresh Hoja Simple con Aloe Vera Higienol 4 Un 30 Mt,Higienol,Limpieza,Papeles,Papel Higiénico,un,16.0,4.0,4.0,600.1,2400.5,5,24,2439,,True
+Papel higienico,Media,7790250015536,Papel Higiénico Doble Hoja Manzanilla Higienol 4 Un 30 Mt,Higienol,Limpieza,Papeles,Papel Higiénico,un,20.0,4.0,5.0,1017.4,4069.6,5,24,2255,,True
+Papel higienico,Ejecutiva,7790250015857,Papel Higiénico Hoja Simple Max Higienol 4 Un 80 Mt,Higienol,Limpieza,Papeles,Papel Higiénico,un,24.0,4.0,6.0,1567.1,6268.5,5,24,2261,,True
+Papel higienico,Representativa,7790250015840,Papel Higiénico Hoja Simple Max Higienol 4 Un 100 Mt,Higienol,Limpieza,Papeles,Papel Higiénico,un,18.0,4.0,4.0,1920.0,7680.0,5,24,2409,,True
+Rollo de cocina,Media,7791828900377,Rollo de Cocina Blanco 240 Paños Felpita 1 Un,Felpita,Limpieza,Papeles,Rollo de Cocina,pack,3.0,1.0,3.0,3100.0,3100.0,5,24,1022,,True
+Rollo de cocina,Ejecutiva,7790250022053,Rollo de Cocina Floral Elite 60 Paños 3 Un,Elite,Limpieza,Papeles,Rollo de Cocina,pack,5.0,1.0,5.0,3826.8,3826.8,4,24,1515,,True
+Rollo de cocina,Representativa,7790250056881,Rollos de Cocina Clásico 50 Paños Sussex 3 Un,Sussex,Limpieza,Papeles,Rollo de Cocina,pack,2.0,1.0,2.0,2931.0,2931.0,5,24,2422,,True
+Servilletas,Popular,7790250057765,Servilletas Papel Hoja Simple Clásica 30X30 Sussex 80 Un,Sussex,Limpieza,Papeles,Servilletas,un,140.0,80.0,2.0,26.3,2105.0,5,24,2440,,True
+Servilletas,Media,7790250057765,Servilletas Papel Hoja Simple Clásica 30X30 Sussex 80 Un,Sussex,Limpieza,Papeles,Servilletas,un,210.0,80.0,2.5,26.3,2105.0,5,24,2440,,True
+Servilletas,Ejecutiva,7790250057765,Servilletas Papel Hoja Simple Clásica 30X30 Sussex 80 Un,Sussex,Limpieza,Papeles,Servilletas,un,280.0,80.0,4.0,26.3,2105.0,5,24,2440,,True
+Servilletas,Representativa,7790250057765,Servilletas Papel Hoja Simple Clásica 30X30 Sussex 80 Un,Sussex,Limpieza,Papeles,Servilletas,un,175.0,80.0,2.0,26.3,2105.0,5,24,2440,,True
+Bolsas de residuo,Popular,7793253007102,Bolsas de Residuos 45X55 Cm de 15 Un Mortimer 1 Un,Sin Marca,Limpieza ,Limpieza de Cocina,Bolsas y Films,un,30.0,15.0,2.0,176.2,2643.4,4,24,1332,,True
+Bolsas de residuo,Media,7790117061836,Bolsas de Residuos Cierra Fácil Rollo 45x55 Cm Asurín 20 Un,Asurín,Limpieza,Limpieza de Cocina,Bolsas y Films,un,40.0,20.0,2.0,257.9,5157.0,5,24,848,,True
+Bolsas de residuo,Ejecutiva,7790117061843,Bolsas de Residuos Cierra Fácil Rollo 50x65 Cm Asurín 20 Un,Asurín,Limpieza,Limpieza de Cocina,Bolsas y Films,un,50.0,20.0,2.5,399.4,7988.0,5,24,864,,True
+Bolsas de residuo,Representativa,7790117000200,Bolsas de Residuos de 45 Cm 60 Cm en Rollo Asurin 30 Un,Asurín,Limpieza,Limpieza de Cocina,Bolsas y Films,un,35.0,30.0,1.0,186.7,5600.0,5,24,1489,,True
+Esponja / trapo,Popular,7794440003303,Esponja con Cuadraditos y Cuida Uñas Virulana 1 Un,Virulana,Limpieza,Accesorios de Limpieza,Esponjas y Guantes,pack,2.0,1.0,2.0,817.9,817.9,5,24,2104,,True
+Esponja / trapo,Media,7794440000098,Esponja con Fibra Siempre Limpia Virulana 1 Un,Virulana,Limpieza,Accesorios de Limpieza,Esponjas y Guantes,pack,3.0,1.0,3.0,1260.0,1260.0,4,24,1577,,True
+Esponja / trapo,Ejecutiva,7792459163100,Fibra Esponja Parrillera Go 1 Un,Go,Limpieza,Accesorios de Limpieza,Esponjas y Guantes,pack,4.0,1.0,4.0,2775.0,2775.0,4,23,1234,,True
+Esponja / trapo,Representativa,7794440003341,Esponja Multiuso Fibraesponjas Virulana Un,Virulana,Limpieza,Accesorios de Limpieza,Esponjas y Guantes,pack,2.5,1.0,2.5,915.0,915.0,5,24,1871,,True
+Insecticida,Media,7790520997623,Mata Moscas y Mosquitos Aerosol Raid 370 Ml,Raid,Limpieza,Insecticidas,Moscas y Mosquitos,kg,0.36,0.37,1.0,19054.1,7050.0,5,23,2264,,True
+Insecticida,Ejecutiva,7790520508607,Insecticida Mata Moscas y Mosquitos sin Olor en Aerosol Raid 360 Ml,Raid,Limpieza,Insecticidas,Moscas y Mosquitos,kg,0.5,0.36,1.5,22361.1,8050.0,5,23,1935,,True
+Insecticida,Representativa,7790520025869,Mata Mosca Mosquito Acuosa Aerosol Fuyi 360 Cc,Fuyi,Limpieza,Insecticidas,Moscas y Mosquitos,kg,0.3,0.36,1.0,14302.8,5149.0,5,24,2254,,True
+Shampoo,Popular,7791293045740,Shampoo Crema Balance Sedal 340 Ml,Sedal,Perfumería,Cuidado del Cabello,Shampoo,kg,0.8,0.34,2.5,17264.7,5870.0,5,24,2770,,True
+Shampoo,Media,7791293051017,Shampoo Bond Intense Repair Dove 400 Ml,Dove,Perfumería,Cuidado del Cabello,Shampoo,kg,1.0,0.4,2.5,27789.3,11115.7,5,24,2272,,True
+Shampoo,Ejecutiva,7500435202671,Shampoo Limpieza y Revitalización Head & Shoulders 180 Cc,Head & Shoulders,Perfumería,Cuidado del Cabello,Shampoo,kg,1.3,0.18,7.0,42216.7,7599.0,4,24,2043,,True
+Shampoo,Representativa,7791293047102,Shampoo Reconstrucción Completa Dove 400 Ml,Dove,Perfumería,Cuidado del Cabello,Shampoo,kg,0.9,0.4,2.0,21793.8,8717.5,5,24,2782,,True
+Acondicionador,Popular,7791293045948,Acondicionador Crema Balance Sedal 340 Ml,Sedal,Perfumería,Cuidado del Cabello,Acondicionador,kg,0.4,0.34,1.0,17264.7,5870.0,5,24,2754,,True
+Acondicionador,Media,7509552902815,Acondicionador Keratin Rt5+ Elvive 400 Ml,Elvive,Perfumería,Cuidado del Cabello,Acondicionador,kg,0.8,0.4,2.0,27975.0,11190.0,4,24,2468,,True
+Acondicionador,Ejecutiva,7500435247955,Acondicionador Pro-V Miracles Biotinamina B3 Pantene 250 Ml,Pantene,Perfumería,Cuidado del Cabello,Acondicionador,kg,1.2,0.25,5.0,37796.0,9449.0,5,24,1970,,True
+Acondicionador,Representativa,7791293047515,Acondicionador Oleo Nutrición Dove 400 Cc,Dove,Perfumería,Cuidado del Cabello,Acondicionador,kg,0.6,0.4,1.5,21793.8,8717.5,5,24,2785,,True
+Jabon de tocador,Popular,7791293050805,Jabón Jazmín Cremoso Lux 360 Gr,Lux,Perfumería,Cuidado Corporal,Jabones,kg,0.5,0.36,1.5,12886.1,4639.0,5,24,2416,,True
+Jabon de tocador,Media,7891150095618,Jabón de Tocador Piel Sensible Dove 90 Gr,Dove,Perfumería,Cuidado Corporal,Jabones,kg,0.6,0.09,7.0,28896.2,2600.7,5,24,1706,,True
+Jabon de tocador,Ejecutiva,650240035401,Jabon Carbon Detox Asepxia 100 Gr,Asepxia,Perfumería,Cuidado Corporal,Jabones,kg,0.8,0.1,8.0,51740.0,5174.0,5,24,1490,,True
+Jabon de tocador,Representativa,7791293051208,Jabón de Tocador Original Dove 90 Gr,Dove,Perfumería,Cuidado Corporal,Jabones,kg,0.55,0.09,6.0,29011.1,2611.0,5,24,2480,,True
+Pasta dental,Popular,7793100111891,Crema Dental Ultra Blanco Colgate 90 Gr,Colgate,Perfumería,Cuidado Oral,Crema Dental,kg,0.25,0.09,3.0,34566.7,3111.0,5,24,2490,,True
+Pasta dental,Media,7891024134429,Crema Dental Sensitive Blanqueador Colgate 100 Gr,Colgate,Perfumería,Cuidado Oral,Crema Dental,kg,0.3,0.1,3.0,58914.3,5891.4,4,24,2345,,True
+Pasta dental,Ejecutiva,7896015520045,Crema Dental Blanqueadora Sensodyne Extra Fresh 90 Gr,Sensodyne,Perfumería,Cuidado Oral,Crema Dental,kg,0.36,0.09,4.0,81119.0,7300.7,4,24,2317,,True
+Pasta dental,Representativa,7509546686523,Crema Dental Triple Acción Colgate 90 Gr,Colgate,Perfumería,Cuidado Oral,Crema Dental,kg,0.28,0.09,3.0,44192.4,3977.3,5,24,2452,,True
+Cepillo dental,Popular,7509546075242,Cepillo Dental Super Flexi Suave Colgate 2 Un,Colgate,Perfumería,Cuidado Oral,Cepillos Dentales,un,1.0,2.0,0.5,1563.1,3126.2,5,24,1955,,True
+Cepillo dental,Media,5900273001566,Cepillo Dental Colgate Extra Clean 1 Un,Colgate,Perfumería,Cuidado Oral,Cepillos Dentales,un,1.5,1.0,1.5,2882.9,2882.9,5,24,2333,,True
+Cepillo dental,Ejecutiva,7891024116128,Cepillo Dental Colgate 1 Un,Colgate,Perfumería,Cuidado Oral,Cepillos Dentales,un,2.0,1.0,2.0,7012.9,7012.9,5,24,846,,True
+Cepillo dental,Representativa,7702010631207,Cepillo Dental Triple Accion Colgate 2 Un,Colgate,Perfumería,Cuidado Oral,Cepillos Dentales,un,1.2,2.0,0.5,2876.2,5752.5,5,24,2303,,True
+Desodorante,Popular,7791293049595,Desodorante Aerosol V8 Men Rexona 250 Ml,Rexona,Perfumería,Cuidado Corporal,Desodorante Hombre,kg,0.3,0.25,1.0,25996.0,6499.0,5,24,2109,,True
+Desodorante,Media,7791293022581,Desodorante Antitranspirante en Aerosol Rexona Extra Cool 150 Ml,Rexona,Perfumería,Cuidado Corporal,Desodorante Hombre,kg,0.4,0.15,2.5,33126.7,4969.0,5,24,2540,,True
+Desodorante,Ejecutiva,4005900036759,Desodorante Antitranspirante Hombre Roll On Nivea Power Invisible Black & White 50 Cc,Nivea,Perfumería,Cuidado Corporal,Desodorante Hombre,kg,0.5,0.05,10.0,62180.0,3109.0,4,24,2702,,True
+Desodorante,Representativa,7791293043791,Desodorante Aerosol Marine Axe 150 Cc,Axe,Perfumería,Cuidado Corporal,Desodorante Hombre,kg,0.35,0.15,2.5,31366.7,4705.0,5,24,2773,,True
+Afeitado,Popular,7500435245852,Máquina de Afeitar Desechable Carbón Prestobarba 3 Gillette 2 Un,Gillette,Perfumería,Cuidado Facial,Afeitado,un,2.0,2.0,1.0,3670.0,7340.0,5,24,1900,,True
+Afeitado,Media,7500435178570,Máquina de Afeitar Descartable Cuerpo Gillete 2 Un,Gillette,Perfumería,Cuidado Facial,Afeitado,un,3.0,2.0,1.5,4580.0,9160.0,5,24,1510,,True
+Afeitado,Ejecutiva,7500435225366,Repuesto Máquina Afeitar Carbono Gillette Mach 3 2 Un,Gillette,Perfumería,Cuidado Facial,Afeitado,un,4.0,2.0,2.0,6145.0,12290.0,5,24,2057,,True
+Afeitado,Representativa,7702018037865,Repuesto Rasuradora Prestobarba Mach3 Sensitive 2 Un,Gillette,Perfumería,Cuidado Facial,Afeitado,un,2.5,2.0,1.0,6150.0,12300.0,4,24,2151,,True
+Crema corporal,Media,4006000040363,Crema Corporal Humectante con Aloe Vera 5 en 1 Nivea 400 Ml,Nivea,Perfumería,Cuidado Corporal,Cremas Corporales,kg,0.4,0.4,1.0,30472.5,12189.0,4,24,1690,,True
+Crema corporal,Ejecutiva,4005808515592,Crema Humectante con Aceite de Jojoba y Vitamina E Nivea Soft 200 Ml,Nivea,Perfumería,Cuidado Corporal,Cremas Corporales,kg,0.8,0.2,4.0,49245.0,9849.0,5,24,1468,,True
+Crema corporal,Representativa,4005808319695,Crema Corporal Milk Nutritiva Piel Extra Seca Nivea Body 400 Ml,Nivea,Perfumería,Cuidado Corporal,Cremas Corporales,kg,0.3,0.4,0.5,30482.5,12193.0,5,24,2360,,True
+Algodon / hisopos,Popular,7790064000261,Algodón Estrella Clásico 75 Gr,Estrella,Perfumería,Cuidado Corporal,Algodones e Hisopos,pack,1.0,1.0,1.0,1420.0,1420.0,5,24,2762,,True
+Algodon / hisopos,Media,7790064001909,Algodón Discos Redondos Estrella 80 Un,Estrella,Perfumería,Cuidado Corporal,Algodones e Hisopos,pack,1.5,1.0,1.5,3390.0,3390.0,5,24,2326,,True
+Algodon / hisopos,Ejecutiva,7790773007124,Hisopos Family Q Soft 150 Un,Q Soft,Perfumería,Cuidado Corporal,Algodones e Hisopos,pack,2.0,1.0,2.0,4099.0,4099.0,5,24,888,,True
+Algodon / hisopos,Representativa,7891010560737,Hisopos Caja Johnson'S 75 Un,Johnson'S,Perfumería,Cuidado Corporal,Algodones e Hisopos,pack,1.2,1.0,1.0,3870.0,3870.0,5,24,2416,,True
+Toallitas femeninas,Popular,7790010002769,Toallas Femeninas con Alas Ultrafina Suave Siempre Libre 8 Un,Siempre Libre,Perfumería,Protección Femenina,Toallitas Higiénicas,un,16.0,8.0,2.0,311.1,2489.0,5,24,2760,,True
+Toallitas femeninas,Media,7790770601851,Toallas Femeninas Nocturna Max Nosotras 8 Un,Nosotras,Perfumería,Protección Femenina,Toallitas Higiénicas,un,20.0,8.0,2.5,468.8,3750.0,5,24,2606,,True
+Toallitas femeninas,Ejecutiva,7500435229494,Toallas Femeninas con Alas Noches Tranquilas Seca Always 16 Un,Always,Perfumería,Protección Femenina,Toallitas Higiénicas,un,24.0,16.0,1.5,631.2,10100.0,5,24,1230,,True
+Toallitas femeninas,Representativa,7790010002653,Toallas Femeninas con Alas Adapt Suave Siempre Libre 8 Un,Siempre Libre,Perfumería,Protección Femenina,Toallitas Higiénicas,un,18.0,8.0,2.0,269.9,2159.0,5,24,2757,,True
+Panales,Media,7794626015298,Pañal XXXG Huggies Classic 28 Un,Huggies Classic,Bebés y mamás,Cuidado del Bebé,Cambio de Pañales,un,90.0,28.0,3.0,727.5,20370.0,4,24,1597,,True
+Panales,Ejecutiva,7500435228770,Pañal Talle XXG Baby-dry Hipoalergénico Pampers 34 Un,Pampers,Bebés y mamás,Cuidado del Bebé,Cambio de Pañales,un,120.0,34.0,4.0,1044.1,35500.0,5,24,2045,,True
+Panales,Representativa,7500435228763,Pañal Talle XG Baby-dry Hipoalergénico Pampers 36 Un,Pampers,Bebés y mamás,Cuidado del Bebé,Cambio de Pañales,un,80.0,36.0,2.0,986.1,35500.0,5,24,2069,,True
+Toallitas humedas,Media,7798311610317,Toallas Húmedas con Aloe Vera Toddler 48 Un,Toddler,Bebés y mamás,Cuidado del Bebé,Cambio de Pañales,un,240.0,48.0,5.0,97.1,4660.0,4,24,1474,,True
+Toallitas humedas,Ejecutiva,7891010251024,Toallitas Húmedas Johnsons 44 Un,Johnson's,Bebés y mamás,Cuidado del Bebé,Cambio de Pañales,un,320.0,44.0,7.0,159.8,7030.0,4,24,1818,,True
+Toallitas humedas,Representativa,7794626011023,Toallitas Húmedas Clásico y Cotidiano Huggies 48 Un,Huggies,Bebés y mamás,Cuidado del Bebé,Cambio de Pañales,un,200.0,48.0,4.0,103.5,4969.0,5,24,2475,,True
+Alimento para perro,Popular,7613287613356,Alimento para Perros Adultos Bolsa Dogui 1.5 Kg,Dogui,Mascotas,Alimentos para Perros,Alimentos para Perros,kg,3.0,1.5,2.0,3591.3,5387.0,4,24,2091,,True
+Alimento para perro,Media,8445290987938,Alimento para Perros Adultos Medianos y Pequeños Bolsa Dog Chow 3 Kg,Dog Chow,Mascotas,Alimentos para Perros,Alimentos para Perros,kg,6.0,3.0,2.0,4626.7,13880.0,4,24,1668,,True
+Alimento para perro,Ejecutiva,8445290944184,Alimentos Animales Cachorro Mediano Grande Dog Chow 1.5 Kg,Dog Chow,Mascotas,Alimentos para Perros,Alimentos para Perros,kg,9.0,1.5,6.0,5546.7,8320.0,4,23,1691,,True
+Alimento para perro,Representativa,8445290977373,Alimento para Perros Adultos Medianos a Grandes Bolsa Dog Chow 1.5 Kg,Dog Chow,Mascotas,Alimentos para Perros,Alimentos para Perros,kg,4.0,1.5,2.5,3866.7,5800.0,4,24,2339,,True
+Alimento para gato,Media,7797453972291,Alimento para Gatos Atún y Sardina Whiskas 1 Kg,Whiskas,Mascotas,Alimentos para Gatos,Alimentos para Gatos,kg,3.0,1.0,3.0,7159.0,7159.0,4,24,1328,,True
+Alimento para gato,Ejecutiva,8445290068507,Alimento para Gatos Carne Pollo Cat Chow 500 Gr,Cat Chow,Mascotas,Alimentos para Gatos,Alimentos para Gatos,kg,4.5,0.5,9.0,8660.0,4330.0,5,24,2163,,True
+Alimento para gato,Representativa,8445290057433,Alimento para Gatos Adultos Pescado y Pollo Cat Chow 1 Kg,Cat Chow,Mascotas,Alimentos para Gatos,Alimentos para Gatos,kg,2.0,1.0,2.0,8440.0,8440.0,5,24,2397,,True
+Toallas higienicas,Femenina,7790010002769,Toallas Femeninas con Alas Ultrafina Suave Siempre Libre 8 Un,Siempre Libre,Perfumería,Protección Femenina,Toallitas Higiénicas,un,32.0,8.0,4.0,311.1,2489.0,5,24,2760,,True
+Protectores diarios,Femenina,7790010002806,Protectores Diarios Protección Largos Carefree 60 Un,Carefree,Perfumería,Protección Femenina,Protectores Diarios,un,60.0,60.0,1.0,182.0,10920.0,5,24,2777,,True
+Tampones,Femenina,7891010254773,Tampones Medio O.B. 8 Un,O.B.,Perfumería,Protección Femenina,Tampones,un,16.0,8.0,2.0,516.2,4130.0,4,24,2382,,True
+Depilacion,Femenina,8002990292139,Crema Depilatoria Piel Sensible Silck & Fresh Veet Caja 100 Ml,Veet,Perfumería,Cuidado Corporal,Depilación,pack,1.0,1.0,1.0,10150.0,10150.0,5,24,1938,,True
+Rasuradora femenina,Femenina,7702018072392,Rasuradora Desechable Simply Venus Gillette 2 Un,Gillette,Perfumería,Cuidado Facial,Afeitado,pack,1.0,1.0,1.0,7313.0,7313.0,5,24,2512,,True
+Shampoo,Femenina,7791293047102,Shampoo Reconstrucción Completa Dove 400 Ml,Dove,Perfumería,Cuidado del Cabello,Shampoo,kg,0.6,0.4,1.5,21793.8,8717.5,5,24,2782,,True
+Acondicionador,Femenina,7791293047515,Acondicionador Oleo Nutrición Dove 400 Cc,Dove,Perfumería,Cuidado del Cabello,Acondicionador,kg,0.6,0.4,1.5,21793.8,8717.5,5,24,2785,,True
+Coloracion,Femenina,7509552924121,Tintura Coloración Permanente 50 Castaño Nutrisse 1 Un,Nutrisse,Perfumería,Cuidado del Cabello,Coloración,pack,1.0,1.0,1.0,17293.6,17293.6,5,24,1817,,True
+Crema corporal,Femenina,4005808319695,Crema Corporal Milk Nutritiva Piel Extra Seca Nivea Body 400 Ml,Nivea,Perfumería,Cuidado Corporal,Cremas Corporales,kg,0.4,0.4,1.0,30482.5,12193.0,5,24,2360,,True
+Desodorante mujer,Femenina,7791293049557,Desodorante Aerosol Women Nutrivive Rexona 150 Ml,Rexona,Perfumería,Cuidado Corporal,Desodorante Mujer,kg,0.35,0.15,2.5,33126.7,4969.0,5,24,2703,,True
+Limpieza facial,Femenina,4005900985828,Toallitas Desmaquillantes Micellair 3 en 1 Nivea 25 Un,Nivea,Perfumería,Cuidado Facial,Limpieza Facial,pack,1.0,1.0,1.0,8245.0,8245.0,5,24,1727,,True
+Hidratante facial,Femenina,7798140257554,Crema Facial Humectante Teatrical 100 Gr,Teatrical,Perfumería,Cuidado Facial,Hidratantes,pack,1.0,1.0,1.0,4257.5,4257.5,5,24,1811,,True
+Algodon / discos,Femenina,7790064000261,Algodón Estrella Clásico 75 Gr,Estrella,Perfumería,Cuidado Corporal,Algodones e Hisopos,pack,1.5,1.0,1.5,1420.0,1420.0,5,24,2762,,True
+Jabon de tocador,Femenina,7791293051208,Jabón de Tocador Original Dove 90 Gr,Dove,Perfumería,Cuidado Corporal,Jabones,kg,0.4,0.09,4.0,29011.1,2611.0,5,24,2480,,True
+Heladera,Tecnologica,7797102526875,Heladera con Freezer Cíclica 2 Fríos Modelo HDR280F50B Drean 1 Un,Drean,Heladeras y Freezers,Heladeras,Heladeras con freezer,un,1.0,1.0,1.0,749000.0,749000.0,4,24,312,,True
+Lavarropas,Tecnologica,8806094365573,Lavarropas Frontal Inventer WW65A4000EEU Blanco 6.5 Kg Samsung 1 Un,Samsung,Lavado,Lavarropas,Lavarropas carga frontal,un,1.0,1.0,1.0,865874.0,865874.0,4,24,254,,True
+Cocina,Tecnologica,7502271278278,Cocina Multigas Cd5602Ab0 Drean 1 Un,Drean,Cocinas y Hornos,Cocinas,Cocinas a Gas,un,1.0,1.0,1.0,699999.0,699999.0,4,24,247,,True
+Aire acondicionado,Tecnologica,7796962987321,Aire Acondicionado Philco Split 3200W Frio Calor Cl. A Phs32Ha4Cn Philco,Philco,CLIMATIZACIÓN,Aires Acondicionados,AA Split,un,1.0,1.0,1.0,799999.0,799999.0,5,24,296,,True
+Televisor,Tecnologica,8718863045688,"Smart Tv 43"" Full Hd 43Pfd6910/77 Philips 1 Un",Philips,Tv Audio y Video,Tv,TV,un,1.0,1.0,1.0,484774.9,484774.9,4,24,410,,True
+Notebook,Tecnologica,198990785363,"Pc/Notebook Hp Note 15-Fc0235La R3-7320U Amd 15""""""""8/512Gb",Hp,Informática,Computadoras,Notebooks,un,1.0,1.0,1.0,1049999.0,1049999.0,3,19,237,,True
+Celular,Tecnologica,6932554416638,Celular 14C 4Gb/128Gb Starry Blue Azul Redmi Xiaomi 1 Un,Xiaomi,Informática,Celulares,Celulares,un,1.0,1.0,1.0,369000.0,369000.0,4,24,354,,True
+Microondas,Tecnologica,7796885495194,Hornos Microondas 20Lt Blanco 700 W Bgh 1 Un,Bgh,Cocinas y Hornos,Microondas,Microondas,un,1.0,1.0,1.0,244999.0,244999.0,5,24,322,,True
+Licuadora,Tecnologica,34264476455,Licuadora De Mano Oster 800W Fpsthb2802 354 Negro,S/D,Pequeños Electrodomésticos,Licuadoras,Licuadora de Mano / Mixer,un,1.0,1.0,1.0,145999.0,145999.0,4,23,128,,True
+Pava electrica,Tecnologica,7798081287429,Jarra Electrica Smart Life Mod Slek1714Wpn Blanca,S/D,Pequeños Electrodomésticos,Electrodomésticos de Cocina,Pava,un,1.0,1.0,1.0,54999.0,54999.0,4,24,151,,True
+Plancha,Tecnologica,53891142960,Plancha A Vapor Oster Gcstbs5905,S/D,Pequeños Electrodomésticos,Electrodomésticos de Hogar,Planchas,un,1.0,1.0,1.0,87427.6,87427.6,4,24,173,,True
+Parlante bluetooth,Tecnologica,7797026970037,Parlante Bt Stromberg Boombox Force,Stromberg,Informática,Parlantes,Parlantes,un,1.0,1.0,1.0,199999.0,199999.0,5,24,152,,True
+Auriculares,Tecnologica,7798137725820,Auricular Ear Btwins 49 Noganet 1 Un,Noganet,Informática,Auriculares,Auriculares,un,1.0,1.0,1.0,24999.0,24999.0,4,24,163,,True
+Calefactor,Tecnologica,7793862008910,Convector Liliana Convectory Plus Mod Cfb17 1 Un,Liliana,Climatización,Calefacción,Calefacción eléctrica,un,1.0,1.0,1.0,129999.0,129999.0,4,22,215,,True

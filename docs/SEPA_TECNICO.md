@@ -1,6 +1,10 @@
 # SEPA — Referencia Técnica
 
-Última actualización: 2026-08-21 (precio por sucursal = mes completo; doble análisis mediana/promedio)
+Última actualización: 2026-10-23 (en "Defectos y cambios de la fuente 2022-2026", con los precios 2022-2026 de los
+zips del Drive: cambio de códigos de Molinos en sep-oct 2023 con precios congelados en los viejos y el salto de precio
+del código nuevo, los sin TACC viejos de Matarazzo genuinos, la bolsa Wakas de 250 g y la caja de 300 g, presentaciones
+y sabores viejos en el Maestro, precios controlados en 2023 y su salida en oct-2023 / ene-2024, Farmacity y Axion en el
+SEPA diario). Antes, 2026-10-22 (sección nueva "Defectos y cambios de la fuente 2022-2026": días con la mitad de los comercios, corte de la fuente desde ago-2026, comercios que se van y huecos temporales, archivos y filas repetidas, provincias con nombre o vacías, códigos con basura de codificación, precios simbólicos, nombres de comercio; FACTOR_PRECIO: los semestrales 2022-2026 del Drive están todos en pesos y la regla de centavos vence hacia 2029). Antes, 2026-10-16 (provincia por coordenadas con polígonos de ar.json y tolerancia de 100 km en vez de rectángulos —BUG-44—; maestro de sucursales: la `REGION=AMBA` no es confiable en Buenos Aires —usar coordenadas—, provincia ISO vs maestro, comercios sin nombre; script 03 con carpeta de días y zip semestral A/B automático). Antes, 2026-09-03 (nb07: lectura semanal + colapso de frescos a tipo [fix RAM] + selección de frescos por categoría; nb02: motor `datos_econometria`)
 
 > **Cambio 2026-08-21 (nb02/nb05, CELDA 6/7)**: el precio por sucursal del mes reportado ahora se calcula sobre **todos los días del mes** —mediana de los días y media con outliers fuera— en vez de tomar solo el primer día (`drop_duplicates keep='first'`, eliminado). El promedio descarta valores fuera de `[mediana/4, mediana×4]` antes de promediar (helper `_pmean`, vectorizado en la CELDA 7). Esto DUPLICA los artefactos: análisis mediana (nombres base) y promedio (sufijo `_prom`). Detalle en `.claude/memory.md`.
 >
@@ -42,6 +46,44 @@ YYYY-MM-DD.zip
 - **Identidad de cadena**: string completo en `comercio_bandera_nombre`
 - **Cadenas visibles**: hasta 28 banners comerciales
 - Útil para ver los precios reales de cada banner, pero más difícil de consolidar en el tiempo
+- **Del diario al semestral**: `notebooks/03_consolidacion_ultimo_mes.py` (local) arma los `MMAAAA_pais_parteN` del mes
+  en curso y los mete en el zip del semestre. Desde 2026-10: `ZIP_DIARIO` = zip del mes o carpeta con las carpetas
+  `YYYY-MM-DD` ya descomprimidas; `CARGA_DIR` = carpeta de los semestrales, de la que elige `YYYYA.zip` (ene-jun) o
+  `YYYYB.zip` (jul-dic) y lo crea si no existe. Pasos en el README ("Correrlo localmente").
+
+---
+
+## Defectos y cambios de la fuente 2022-2026 (medidos con el nb09, 2026-10)
+
+Medidos sobre los zips semestrales del Drive (`2022A.zip` → `2026B.zip`; 115 archivos y 1.747 días con dato al
+15/10/2026, 116 y 1.754 al 22/10/2026) por el nb09 y su revisión (`docs/AUDITORIA_2026-10-22_nb09.md`, con los scripts
+en `docs/auditoria/scripts_nb09_2026-10/`). Cualquier lectura por sucursal o por día tiene que tenerlos en cuenta.
+
+| Qué | Dónde / cuánto | Cómo se trata |
+|---|---|---|
+| Días calendario sin dato | 31/10/2023 y 10/05/2026 | No se completan (nb08, nb09) |
+| Días con la mitad de los comercios | **16-28/07/2023**: 16-18 de 35 comercios, ~1.450 sucursales (870 el 20/07/2023). 28 días con < 2.000 sucursales; los demás son sueltos (20-21/06/2022, 01-04/04/2025, 27 y 30/07/2025, 01/08/2026...) | Denominadores diarios (nb09, hoja `Dias`); marcados en la serie (nb08, `cobertura_incompleta`); el índice de sucursales apareadas no salta |
+| Corte de la fuente desde el 01/08/2026 | ago-oct 2026 salen del SEPA diario (script 03), que no trae los comercios 19, 1000, 2000, 2002, 2005, 2007, 2013 y 3001: las sucursales activas pasan de ~3.400 a ~3.030 y algunas vienen sin provincia | Reemplazar por el semestral oficial cuando salga y **borrar del caché** esos meses (nb08: `_cache/diaria_v3_<clave>/2026-08.parquet`, `prov_2026-08.parquet`, `estado_2026-08.parquet` y los de los meses siguientes; nb09: `_cache_nb09/v1/2026-08_p*` y siguientes; nb02/nb07: sus cachés por mes): ningún caché mira si cambió el zip |
+| Comercios que dejan de publicar | 33 sin precios en oct-26 desde 2022 (8 en 2022, 8 en 2023, 4 en 2024, 4 en 2025, 9 en 2026: los 8 del corte y **Libertad, último día 02/09/2026**) | nb09: `solo_en_comercios_que_dejaron_de_publicar` y `mes_baja_comercios` |
+| Huecos temporales de un comercio | ChangoMas, Cadena 2002 y Mariano Max sin precios en todo sep-2024 (vuelven después) | No confundir con bajas |
+| Dos archivos para la misma parte | `2024B.zip`: `082024_pais_parte1COMPLETO.csv.gz` (días 1-5, 3.048 sucursales) y `...COMPLETOb.csv.gz` (días 1-15, 3.376, superconjunto con los mismos precios) | Usar el que cubre más días (nb08 y nb09); **el nb02 todavía los suma** (BUGS_Y_MEJORAS) |
+| Filas sucursal × producto repetidas | 141.020: 2022-05_p2 111.651 (sin mirar: no hay zip 2022 en la PC), 2025-08_p1 24.890 (una sucursal de ChangoMas, cada producto en dos filas con días distintos), 2022-11_p2 1.222, 2024-01_p2 892 (891 de la Cadena 2011, copias exactas), 2024-02_p1 874, 2022-10_p1 645, 2023-03_p1 341, 2022-07_p2 267, 2025-07_p2 88, y 1 fila del comercio 35 en casi todos los archivos hasta 2024-10 | Contar una vez con la unión de días (nb09); promedio de las repetidas para los relativos (nb08) |
+| Provincias con el nombre o vacías | ene-may 2022 casi todas con nombre (19-21 nombres, 'Santa fe' incluida); jun-22 → jul-23 'Santa Fe'; ago-23 → sep-26 'Buenos Aires' en una sucursal de DIA; vacías en 36 sucursales de 2022-2023 y en ago-sep 2026 | Pasar a código ISO (`iso_provincia` del lector del nb09); las vacías toman la del maestro o no cuentan |
+| Códigos con texto mal codificado pegado | 14 de la "Cadena 2003" en feb y jul 2022: tablets Samsung `8806094046892` y `8806094046908` con hasta 132.130 caracteres de más (2 no entran en una celda de Excel) | Unir a su EAN (nb09, `limpiar_codigo`) |
+| Precios simbólicos | Panadería y verdura por kilo de DIA a $5-95, comidas de ChangoMas a $4-10, bolsas "por millar" a $75 | nb09: `precio_simbolico` (≤ 1,25% de la mediana del último mes) |
+| Comercios que parecen el mismo local | 44, 45 y 46 (una sucursal cada uno, comparten 12.735 productos); 49 y 50 (comparten 16.968) | No se fusionan (sin nombres en 2026); por eso el puntaje del nb09 usa cuotas diarias |
+| Nombres de comercio | Según el `comercio.csv` del SEPA: 47 Unicoop (no Pasamonte), 5 California, 23 Axion Energy, 4 Estación Lima, 3 Deheza, 6 Comodín, 8 Mariano Max, 2013 Mercado Libre | El nb09 usa los oficiales; el nb02 (CELDA 4) tiene nombres viejos |
+| Saltos de catálogo | jul-26: 73 mil productos por día hasta el 16, 89 mil desde el 17 (un comercio sumó ~16 mil productos) | Está en el crudo; las cuotas diarias no se ven afectadas |
+| Colapsos de cobertura de marcas líderes | Fideos y arroz de Molinos (Lucchetti, Matarazzo, Gallo, Ala), azúcar Ledesma, harinas Morixe y Pureza 0000: de ~1.500 a 10-200 sucursales entre dic-2023 y abr-2024 | Fuera de las canastas fijas desde 2022 (regla de estabilidad de la canasta de pass-through) |
+| **Molinos cambió los EANs de sus fideos** (medido con el nb09, 2026-10-23) | En sep-oct 2023 Lucchetti y Matarazzo pasan a códigos nuevos con número de forma (Spaghetti Matarazzo 500 g `7790070318640` → `7790070336309` "N3"; Spaghetti Lucchetti `7790070318282` → `7790070336385` "N7"); en abr-2023 aparecieron códigos intermedios (N°5, N°51, N°52, N°34). Los códigos viejos **siguen apareciendo en ~100 sucursales con el precio CONGELADO** (Mostacholes Lucchetti viejo a $246-337 en 2024-2025 contra $1.042-1.700 del nuevo). Además, de dic-2023 a mar-2024 **todo Molinos** (también los códigos que no cambiaron, como Coditos Lucchetti) cae de ~1.300-2.000 a ~100-200 sucursales por día y vuelve en abril-julio de 2024 | Series largas: empalmar el código viejo (hasta el mes anterior al nuevo) con el nuevo y **no usar el viejo después** (nb06: `VIGENCIA`); los intermedios, afuera. Parte del "colapso" de la fila de arriba es este cambio |
+| Wakas cambió los EANs de sus fusilli (jun-2024) y el paquete | La bolsa de 250 g (`7798031470024`, `…031`, `…048`, `…086`, `…093`) pasó a la caja de 300 g (`…796`, `…826`, `…802`, `…819`, `…833`; el Maestro dice 250 g también para la caja). En jun-sep 2024 la caja costaba 26% más que la bolsa en las mismas sucursales (= mismo precio por gramo); desde ago-2024 Cencosud publica la bolsa como alias de la caja (mismo precio, mismas sucursales) | Empalme con vigencia: bolsa 250 g hasta 2024-07, caja 300 g desde 2024-06 (nb06) |
+| El Maestro interno con presentaciones o sabores viejos | Porteñitas `7790040132689`: 130 g en el Maestro, 139 g en cuatro cadenas en oct-2026 (sin fecha del cambio); Crisppino 100 g `7798199770134`/`…141` con los sabores cruzados; Grandiet `7797330100663` "Galletas de Arroz" (son dulces) | Comparar con la descripción y la presentación del SEPA diario antes de usar gramos o descripciones del Maestro |
+| **El Maestro interno tiene descripciones viejas o equivocadas** | `7790070336002` es el Spaghetti sin TACC Matarazzo 500 g en TODAS las cadenas (SEPA diario de oct-2026) y el Maestro dice "Fideos Mostachol 5 Cereales" | Identificar los productos por la descripción del SEPA (`productos.csv` del SEPA diario) y verificar con precios |
+| **Precios controlados en 2023 y salida en oct-2023 / ene-2024** (medido con los zips 2022-2026, 2026-10-23) | Durante 2023 los productos de marcas masivas (Molinos, Bagley/Mondelez, Arcor, Mamá Cocina…) suben muy por debajo de la inflación (galletitas dulces con TACC +2-5% por mes en jun-sep 2023, contra +5-21% de las marcas celíacas). Molinos sale cambiando los códigos: en sep-oct 2023, en las mismas ~1.000 sucursales, el código nuevo cuesta 2,5-3,4 veces el viejo (Spaghetti Matarazzo $166 contra $60 por 100 g). El resto, al terminar el programa de precios: ene-2024 +87% galletitas dulces, +105% saladas y +118% rebozador con TACC | Comparaciones entre marcas masivas y de nicho: leer 2023 aparte. Los controles de identidad de productos no pueden cruzar oct-2023 → mar-2024 (nb06, s10: `TRANSICION`) y el salto en el corte de código de Molinos es precio, no otro producto |
+| **Los códigos sin TACC viejos de Matarazzo son genuinos** (corrección del 2026-10-23) | `7790070321800` (spaghetti), `7790070321855` (tirabuzón) y `7790070321794` (penne): en 2022, en las mismas sucursales, costaban 1,97, 2,97 y 2,0 veces el Matarazzo común (nunca menos de 1,3× en ninguna cadena), con 1.400-2.000 sucursales por día. En oct-2023 Molinos los reemplazó (`…336002`, `…335982`, `…335999`) y quedaron en ~100 sucursales con el precio CONGELADO: por eso en 2024-2026 parecían fideos comunes y el filtro de plausibilidad de agosto de 2026 los sacó | Empalmar con vigencia (el viejo hasta el corte) como los demás de Molinos |
+| "Sin TACC" escrito de muchas formas | En las descripciones del SEPA: S/TACC, S TACC (Carrefour), S-TACC, STACC, SIN T.A.C.C., LIBRE D/GLUTEN, LIB.D/GLUTEN, L.GLUTEN, Libr D Glut, marca Glutal. "C/GLUTEN" (tostadas Firenze) y "galletitas DE gluten" son CON TACC; "PISTACCHIO" contiene "TACC" | Regla del nb06 / scripts de `docs/auditoria/scripts_nb06_2026-10/` (s2); marcas celíacas: >= 50% de sus productos etiquetados |
+| Farmacias y banderas | El comercio 24 es **Farmacity** (banderas SIMPLICITY y FARMACITY; 338 sucursales en el nb09). ChangoMas: 11-1/3/4 SuperChangomas, 11-2 Changomas, 11-5 HiperChangomas. En el SEPA diario el zip del comercio 36 viene vacío todos los días | El nb06 deja afuera el 24 (y el 23, Axion) |
+| Unidades | Factor 1 en los 1.747 días (2022-01 → 2026-10 al 15/10): los semestrales publicados hoy están todos en pesos | Ver la sección siguiente |
 
 ---
 
@@ -50,6 +92,14 @@ YYYY-MM-DD.zip
 Los datos semestral cambiaron de unidad a lo largo del tiempo:
 - **Hasta ~2024**: precios en centavos → dividir /100
 - **2025B en adelante**: precios ya en pesos → FACTOR = 1 (NO dividir)
+
+> **Medido el 2026-10-22** (nb09): en los zips que hay hoy en el Drive (2022A → 2026B) el factor dio 1 en todos los días,
+> o sea que los semestrales se republicaron en pesos. La regla "mediana > $10.000 → ÷100" (nb09 por archivo con todos los
+> productos; nb02 CELDA 9 y nb08 por mes con las observaciones de la canasta) se mantiene por si vuelve un archivo en
+> centavos, pero vence: en jul-26 esas medianas eran $4.529 y $3.420, y con ~2,5% mensual cruzarían $10.000 hacia 2029.
+> Arreglo cuando haga falta: comparar con el mes anterior (como la corrección de unidades del nb08) o con el semestral
+> de 2022, que está en pesos. La CELDA 6 del nb02, el nb05, el nb06 y el nb07 usan EANs de referencia, con el mismo
+> problema más tarde.
 
 ### Autodetección implementada en `01_exploracion_productos.ipynb`
 
@@ -211,6 +261,13 @@ _cache_path = CACHE_DIR / f'hist_union_{_cache_key}.parquet'
 - **No invalida** cuando solo cambian las cantidades (mismo conjunto de EANs)
 - Después de una invalidación, el parquet viejo queda en `_cache/` → se puede borrar manualmente
 
+**Caché de la hoja `analisis_detallado` (nb02 CELDA 19c, desde 2026-10-15)**: `_cache/detalle_<clave>_v1.parquet`
+guarda, por mes CERRADO, la mediana de las observaciones sucursal × día por dimensión (nacional, región, provincia,
+cadena, tipo de sucursal) × grupo × EAN, más las sucursales de cada grupo (filas con `ean_norm == '*'`). La clave es un
+md5 de los EANs de `DETALLE_CANASTA`, la región y el tipo de cada sucursal del maestro, los nombres de cadena
+(`NOMBRES_COMPUESTOS`/`NOMBRES_SIMPLES`) y los mapas de provincia/región de la 19b: si cambia cualquiera, se releen los
+meses de la ventana (~2-2,5 min por mes en una PC). Las cantidades no entran en la clave.
+
 ### EAN format en SEPA — GS1, PLU codes y EAN-12
 
 **EAN-13 GS1 estándar** (prefijo 77-78 para Argentina, 789 para Brasil, 750 para México):
@@ -251,6 +308,55 @@ Los productos vendidos por peso en góndola (frutas, verduras, fiambres a granel
 - El notebook lo detecta con `_serie_vacia = len(serie_nacional_valida) == 0` y salta las celdas 11/12 con un aviso
 - Los EANs GS1 estándar (prefijo 77... o 78...) SÍ tienen historia consistente
 
+### Frescos por peso (balanza) — seguimiento POR TIPO, no por EAN (patrón de nb07)
+
+Ampliación de lo anterior con datos reales (agosto 2026). Los frescos vendidos por peso usan **códigos de balanza internos** con **prefijo GS1 `2`** ("distribución restringida / in-store"), y **cada cadena inventa el suyo**:
+
+| Ejemplo (Frutas/Verduras) | EAN | Cadenas | Sucursales |
+|---|---|---|---|
+| Tomate Redondo Elegido 1 Kg | `2490127…` | 1 | 983 (solo DIA) |
+| Zanahoria Elegida 1 Kg | `2490122…` | 1 | 983 |
+| Asado al Vacío Catte 1 Kg | `2406951…` | 1 | 983 |
+
+Medición sobre `canasta_representativa_2026-08.xlsx`: **51% de Carnicería y 20% de Frutas/Verduras** son códigos de balanza, casi todos presentes en **1 sola cadena**. Conclusión: **no existe "el EAN del tomate"** rastreable entre cadenas → el modelo EAN-canasta de nb01/nb02 no sirve para frescos.
+
+**Solución (nb07)**: seguir el **TIPO de producto**, no el EAN. Se juntan por **regla de nombre** todas las variantes que cada cadena publica (`inc`/`exc` regex sobre la descripción, con borde de palabra `\b` para no colar `camPERA` en `pera`), usando el **maestro SEPA completo** (`maestro_sepa_completo.csv.gz`, que trae TODO lo que se vende, no solo el maestro interno curado). El precio del tipo por sucursal-semana = mediana de las variantes presentes, **normalizado a una unidad comparable**:
+- `$/kg`: `precio / gramos_presentación × 1000` (los "1 Kg" de balanza ya vienen en $/kg).
+- `$/docena` (huevos): `precio / unidades × 12`.
+
+Así el tipo es comparable entre cadenas y provincias aunque cada una use un EAN distinto. Los frescos **empaquetados con marca** (fiambres, huevos de marca) SÍ tienen EAN universal (prefijo 77…) y podrían ir por EAN, pero nb07 los trata igual por tipo para homogeneidad.
+
+#### La trampa: DIA define el tipo por cobertura (auditoría 2026-09-22/23)
+
+DIA tiene ~980-1.040 sucursales en el SEPA (la mayoría en Buenos Aires, CABA y Entre Ríos), y sus
+códigos de balanza aparecen en todas. Como el precio nacional es la **mediana entre sucursales** dentro
+de cada provincia, en ~50% del costo nacional la mediana ES el precio de DIA. Si DIA vende una
+variedad cara de un tipo, esa variedad **es** el tipo:
+
+| Tipo | Producto de DIA que lo definía | Efecto |
+|---|---|---|
+| Pollo | "Pata de Pollo Atm 1 Kg" (`2406851000004`) a $12.000/kg | Pollo 2,5× el pollo entero del INDEC |
+| Suprema/Pechuga | "Suprema Pollo Atm 1 Kg" (`2406848000000`) a $20.500/kg | Suprema 4,1× el pollo entero |
+| Carne picada | dos picadas envasadas a $22.475 y $23.980/kg | 1,7× la carne picada común |
+| Merluza | "Filet de Merluza Dia 500 Gr" a $31.800/kg | 1,8× el filet fresco |
+| Tomate | "Tomate Redondo Elegido 1 Kg" a $5.690/kg | 1,6× el tomate redondo |
+
+Y el filtro de régimen de la lectura (`ancla × RATIO_FRESCO`, ver más abajo), calibrado sobre esos
+niveles, descartaba el producto correcto: en Pollo, el "Pollo Embolsado" de DIA a $3.690; en Limón,
+el "Limon Granel Dia" a $1.690 (quedaban los jugos de limón, a $5-14 mil/kg).
+
+**Cómo se corrige (nb07 v5.10-v5.11)**, en tres capas (METODOLOGIA §10.16): `EXCLUIR_EAN_FRESCO` saca
+EANs puntuales del tipo; `RATIO_FRESCO` recalibrado con precio INDEC / ancla; y
+`NIVEL_REFERENCIA_FRESCO` fija el nivel con el precio promedio del INDEC (planilla
+`sh_ipc_precios_promedio.xls`, hoja GBA; copia en `data/`). **Antes de publicar un costo en pesos**,
+contrastar los frescos con el INDEC: `auditar_salida_nb07.py <Excel> --indec <planilla>` (chequeo 6c).
+
+> **`RATIO_FRESCO` nunca se calibra con UN mes** (v5.13). En los tipos estacionales el cociente precio INDEC /
+> ancla va de 0,4 a 2,5 a lo largo del año: el ratio de un solo mes (v5.12) dejaba afuera el 67-95% de la naranja
+> de feb-abr. Se elige el ratio que maximiza el *recall* del precio plausible (precio INDEC del tipo / ancla, mes a
+> mes desde 2024, dentro de `[ref/K, ref×K]`) con contaminación acotada (share de precios aceptados que son de otro
+> producto): Naranja 0,85, Tomate 1,45, Limón 1,01. Cambiarlo relee el SEPA (está en la clave del caché).
+
 ### Safeguard MIN_PRODUCTOS_PROPIOS vs N_CANASTA
 
 Cuando `MIN_PRODUCTOS_PROPIOS >= N_CANASTA` ninguna sucursal puede pasar el filtro. El notebook auto-corrige en CELDA 3:
@@ -277,9 +383,58 @@ Con 6 canastas × 2.370 sucursales = 14.220 CircleMarkers, el popup HTML inline 
 
 El código de cada celda está contenido en un string `"""\..."""`. Usar triple comillas dobles `"""..."""` dentro del código (como docstrings) cierra prematuramente el string externo. Siempre usar comentarios de línea `#` en lugar de docstrings dentro de `cell_code("""\...""")`.
 
+> **Alternativa usada en `gen_nb07.py` (2026-09-01)**: definir cada celda con **raw string** `cell_code(r'''...''')`. Preserva `\b`, `\d`, `\n` sin doble-escape (clave para las regex de selección de frescos por nombre) y evita el bug de escape mixto que apareció en las tablas LaTeX de nb02/nb05. Único cuidado: un raw string no puede terminar en `\` ni contener la secuencia `'''`.
+
 ### Regiones del maestro de sucursales
 
-`AMBA`, `Pampeana`, `Patagonia`, `Noroeste`, `Cuyo`, `Noreste`
+`AMBA`, `Pampeana`, `Patagonia`, `Noroeste`, `Cuyo`, `Noreste` (algunas vienen con un espacio duro al final,
+`'Noroeste\xa0'`: limpiarlo antes de agrupar). Las sucursales que NO están en el maestro (~540 en oct-26) no tienen
+región: el nb02 (19b/19c) la asigna por provincia (código ISO de la columna `sucursales_provincia` del archivo de
+precios: `AR-B` Buenos Aires, `AR-C` CABA, ...) y deja `Buenos Aires s/ubicar` para las bonaerenses, que no se pueden
+partir entre AMBA y Pampeana sin coordenadas.
+
+**⚠️ La `REGION=AMBA` del maestro no es confiable en Buenos Aires (2026-10-16)**: ~100 sucursales de DIA del interior
+bonaerense (Mar del Plata, Tandil, Pergamino, Lobos, Mercedes...; todas con localidad `BUENOS AIRES`) figuran como AMBA,
+mientras otras cadenas en esos mismos pueblos figuran como Pampeana. Para el AMBA, usar coordenadas: CABA + sucursales de
+Buenos Aires a ≤ 90 km del Obelisco (-34.6037, -58.3816), que toma La Plata (55 km), Luján (67), Campana (72) y Zárate
+(81) y deja afuera Lobos, Navarro, Mercedes y Chascomús (92-114 km). Es la columna `amba` de la CELDA 7 del nb02 (BUG-42);
+desde el mismo día también la región de la 19b/19c (BUG-43); el nb05 todavía no la usa. Verificación: `docs/auditoria/scripts_nb02_2026-10/validar_amba_maestro.py`.
+Tampoco usar `PROVINCIA in (CABA, Buenos Aires)` como AMBA: entra Toledo (Mar del Plata) y la Cooperativa Obrera
+(Bahía Blanca).
+
+**Provincia: dos fuentes distintas**. El maestro trae `PROVINCIA` (nombre largo, se normaliza con `PROV_NORM`) y el
+archivo de precios trae `sucursales_provincia` (ISO). El Cuadro 1 del nb02 usa el maestro con reclasificación por
+coordenadas (polígonos, ver abajo) y descarta las sucursales "CABA" fuera del rectángulo de CABA; la 19b/19c usan el
+ISO. En oct-26: CABA 834
+sucursales en el Cuadro 1 (canasta Media) y 1.131 en la 19c.
+
+**Provincia por coordenadas: polígonos con tolerancia, no rectángulos (BUG-44, resuelto el 2026-10-16)**. La CELDA 7
+del nb02 cambia la provincia de una sucursal solo si está a más de `RECLASIF_TOL_KM` (100) km del polígono de su
+provincia declarada en `ar.json` (simplemaps; id = `AR` + letra ISO) y dentro del de otra: 12 sucursales del maestro,
+todas errores groseros de carga (DIA de Jujuy declarados San Juan, Posadas declaradas Mendoza). Antes usaba
+rectángulos y la primera provincia cuyo rectángulo contenía el punto; eran gruesos: de las 121 reclasificadas, la
+mayoría eran errores — Neuquén → La Pampa 47 (Neuquén capital, Centenario, Plottier: el rectángulo de Neuquén termina en −68,5° y la ciudad está en
+−68,06°), Entre Ríos → Santa Fe 40 (Paraná), Buenos Aires → Entre Ríos 10 (San Nicolás), Río Negro → La Pampa/Chubut 7
+(Catriel, El Bolsón). Algunas son aciertos: 6 DIA de Jujuy que el SEPA y el maestro declaran San Juan. Afecta el
+Cuadro 1, los mapas y los rankings provinciales (La Pampa de la Media tenía 55 sucursales en oct-26, 36 de la zona de
+Neuquén). El polígono de CABA de simplemaps tiene 18 vértices y se come parte del conurbano: por eso la tolerancia
+(con 0 km, 109 sucursales del conurbano pasaban a CABA). El nb05 todavía tiene los rectángulos. Scripts:
+`docs/auditoria/scripts_nb02_2026-10/reclasificacion_celda7.py` (la CELDA 7 real sobre el maestro) y
+`cuadro1_reclasificacion.py` (el Cuadro 1 de una corrida con la provincia de antes y la de ahora).
+
+**Comercios sin nombre en `NOMBRES_SIMPLES`/`NOMBRES_COMPUESTOS`** (CELDA 4 del nb02) salen como `Cadena <id>`. En
+oct-26: "Cadena 24" con 332 sucursales y solo 9 de los 69 productos de la Media (perfil de farmacia/perfumería),
+"Cadena 23" (53 sucursales, 3 productos), "Cadena 6" (26, 2). Ninguna está en el maestro de sucursales. Identificarlas
+con `comercio_bandera_nombre` del `comercio.csv` del SEPA diario antes de agregarlas a los diccionarios.
+
+### Leer el SEPA por sucursal solo para unos EANs (nb02 CELDAS 19b/19c)
+
+Mismo patrón que las CELDAS 6 y 9 (`pd.read_csv(dtype=str, chunksize=300_000)`), filtrando el chunk por EAN con
+**`chunk['id_producto'].apply(normalizar_ean)`**. Medido con oct-26: con `.str.strip().str.lstrip('0')` el pico de la
+lectura de un archivo es **+2,1 GB**; con `.apply` es **+0,2 GB** (`docs/auditoria/scripts_nb02_2026-10/bench_lectura_ean.py`).
+Después del filtro, guardar en formato compacto (sucursal y EAN como códigos enteros, fecha `AAAAMMDD` entera, precio
+float64) y nunca armar textos por observación. Casi todo el tiempo (~70 s por archivo en una PC) es parsear filas de
+productos que no se usan: prefiltrar las líneas por EAN antes de `read_csv` lo bajaría ~5x (no implementado).
 
 ---
 
@@ -668,3 +823,186 @@ def get_ipc(serie_id, start_date='2022-01-01'):
 ```
 
 Datos disponibles hasta **marzo 2026**. Actualización mensual. El notebook 02 usa el archivo local (más confiable en Colab que una llamada a API).
+
+---
+
+## Patrones técnicos del notebook 07 (gen_nb07.py) — 2026-09-03
+
+### Lectura SEMANAL + colapso de frescos a TIPO (fix de RAM)
+La serie semanal relee todos los ZIPs conservando el **día** (`precio_YYYYMMDD` → fecha → semana).
+El universo de frescos por nombre es de **~10.600 EANs de balanza**; arrastrarlos por
+(sucursal × EAN × semana) sobre 30+ meses agota la RAM (OOM). **Solución (CELDA 7)**: la función
+`_colapsar(_df)` mapea, **en la lectura mensual**, cada EAN fresco a su **TIPO** y normaliza a
+$/kg o $/docena (mediana de variantes por sucursal-semana). Así el panel pasa de ~10.800 items a
+~255 (**~40× menos filas**). El esquema cacheado es `item/price`; el crudo por-EAN del último mes se
+guarda aparte (`datos_ult_raw`) para los diagnósticos por variante.
+
+**Caché por mes (desde v5.8)**: `_cache_nb07/sem_<clave>_v5/<mes>.parquet` (precio por sucursal, una
+fila por sucursal × ítem × semana) y `ean_<clave>_v5/<mes>.parquet` (panel por EAN de los frescos:
+mediana entre sucursales y cantidad de sucursales, insumo del encadenado). Cada mes cerrado se escribe
+apenas se lee, así que una corrida cortada retoma; el mes en curso se lee siempre. Una semana partida
+entre dos meses aparece en los dos parquet (cada uno con la mediana de sus días) y se promedian.
+
+**En memoria (desde v5.14)** el panel NO tiene las tres claves de sucursal como texto: lleva `suc` (int32, código
+de `SUC_COD`, en el orden de las claves ordenadas) y `semana`/`item` como categóricos (diccionario ya en Arrow, mes
+por mes); `sval` agrega `provincia` categórica. Con ~90 M de filas, eso es lo que permite correr en el Colab
+gratuito. Todo `groupby` sobre esos frames lleva `observed=True` y los resultados chicos vuelven a texto con
+`_sin_cat`. El parquet en disco sigue con las tres claves: los cachés de versiones anteriores sirven igual.
+
+> **La clave del caché** es un md5 del universo de EANs leído —empaquetados de las canastas +
+> `EANS_CANDIDATOS` + frescos de `TIPOS_FRESCOS` menos `EXCLUIR_EAN_FRESCO`, que a su vez depende del
+> maestro de productos— y de los parámetros de la lectura: `DIA_CIERRE_SEMANA`, `FRESCO_OUTLIER_K`,
+> `FRESCO_REGIMEN_K`, `FRESCO_PISO_ANCLA`, `FRESCO_TECHO_ANCLA`, los `rk` por tipo y `RATIO_FRESCO`.
+> Cambiar cualquiera invalida el caché y fuerza una relectura completa (~1h20m con 33 meses). No lo
+> invalidan: las cantidades de las canastas, `NIVEL_REFERENCIA_FRESCO`, `QUIEBRE_ITEM_K` ni nada de la
+> CELDA 8 en adelante. Por eso un producto que se piensa sumar a una canasta conviene agregarlo a
+> `EANS_CANDIDATOS` en una relectura previa: después, pasarlo a la canasta no cambia el universo.
+
+### Filtro de outliers intra-tipo (frescos)
+Dentro de cada **sucursal-semana**, antes de tomar la mediana de las variantes de un tipo, se
+descartan las que caen fuera de `[mediana/K, mediana×K]` con `K = FRESCO_OUTLIER_K` (2.5).
+Es la defensa contra el problema real de normalizar $/kg sobre EANs de balanza: un EAN cargado
+como "1 kg" cuyo precio en realidad es por unidad o por media horma dispara el $/kg del tipo.
+
+### Selección de frescos por CATEGORÍA (fix de precios inflados)
+La selección solo por regex de nombre colaba procesados con el nombre de la fruta/verdura
+(jugo en polvo "banana", sazonador "cebolla", ñoquis de "papa", comida de perro sabor "pollo"),
+de pocos gramos → `precio/grams×1000` disparaba el $/kg. **Solución (CELDA 4-5)**: se lee
+`categoria` del maestro y los candidatos frescos exigen **categoría de fresco real**
+(`Frutas y Verduras`, `Carnicería`, `Fiambrería`, `Panificados`, `Pescados y Mariscos`, `Huevos`)
+**o** categoría vacía (balanza SEPA-only que no está en el maestro interno), más un piso de
+gramaje por tipo (`gmin`, default 250 g; quesos y fiambres 500 g). Mapa `rubro → categorías` en
+`_CAT_FRESCO_CFG`.
+
+### Semana que cierra el jueves
+La semana **no** es ISO: es una ventana de 7 días que **cierra el jueves** (viernes→jueves),
+etiquetada por la **fecha de cierre** (`2026-09-03`). Así el informe que se arma el viernes usa
+la última semana completa. Se configura con `DIA_CIERRE_SEMANA` (3=jueves, 4=viernes).
+
+Una semana que cruza dos meses se procesa en dos archivos mensuales. Para no duplicar, cada
+semana se asigna a su mes **"dueño"**: el del punto medio de la ventana (cierre − 3 días,
+`_mes_de_semana`). Es el análogo al criterio del jueves ISO.
+
+> Ojo: nb02 y nb06 siguen usando **semana ISO** (`%G-S%V`). Solo nb07 usa el cierre en jueves.
+
+**Semana incompleta al final.** El SEPA se publica con rezago, así que la última ventana puede
+no estar cerrada: si el último `precio_YYYYMMDD` es el 31/08 y la semana cierra el 03/09, esa
+semana tiene 4 de 7 días. nb07 registra `FECHA_MAX_DATOS` durante la lectura y **descarta las
+semanas cuyo jueves de cierre es posterior**, avisando por pantalla. Sin esto, la última semana
+del informe se publicaría como cerrada con cobertura parcial.
+
+### Detección centavos/pesos: medirla sobre los empaquetados
+El SEPA trae los precios en **centavos** hasta 2025A y en **pesos** desde 2025B. nb07 lo detecta
+por mes con la regla `mediana > 10.000 → dividir por 100`, pero la mediana se calcula **solo
+sobre los EANs empaquetados**, cuyo nivel de precio es estable y conocido (~$1.000-20.000).
+Medirla sobre todo el universo sería frágil: los ~10.500 frescos de balanza cotizan **por kilo**
+(carnes $10-27k, quesos duros hasta $39k) y arrastran la mediana global cerca del umbral. Un
+falso positivo dividiría un mes entero por 100 y rompería la serie de forma silenciosa.
+
+### Ruido de muestreo por provincia
+El desvío de la variación semanal escala con 1/√n: **2,3%** en Centro/Pampeana (1.423 sucursales)
+contra **12,0%** en Patagonia (38). Como el nacional se pondera por población, una provincia con
+2-3 sucursales aportaba su ruido con todo su peso poblacional. Por eso el nacional exige
+`MIN_SUC_PROV_ITEM` sucursales por provincia-ítem-semana y winsoriza las medianas provinciales
+(`PROV_OUTLIER_K`). Ver METODOLOGIA §10.8.
+
+### Región
+`REGION_PROV` mapea provincia → una de 5 regiones (Centro/Pampeana, NOA, NEA, Cuyo, Patagonia).
+`costo_suc` gana la columna `region`; se agregan `region_dict` (snapshot) y `serie_region_dict` (semanal).
+
+### Índice TPD de los frescos (v5.13, CELDA 8 bloque 2b)
+Insumo: el panel por EAN del caché `ean_<clave>_v5` (mediana entre sucursales `p` y `n_suc` por tipo × EAN ×
+semana), filtrado a `n_suc >= FRESCO_EAN_MIN_SUC`. Se pivotea a una matriz semana × EAN (`_w`) por tipo.
+- `_tpd_alfa(LP, W)`: efectos fijos de `log p = alfa(semana) + gama(EAN)` por **medias alternadas** (alfa = media de
+  log p − gama en la semana; gama = media de log p − alfa en el EAN; W = 1 donde hay dato), hasta que alfa cambia
+  menos de 1e-10 o `FRESCO_TPD_ITER` (300) vueltas. Es mínimos cuadrados sin ponderar; no hace falta armar la
+  matriz de dummies (con 150 EANs × 52 semanas serían 200 columnas y 7.800 filas por semana y tipo).
+- `_tpd_ean(_w)`: para cada semana t estima la ventana `[t−51, t]` y avanza el índice alfa(t) − alfa(t'), t' = la
+  última semana con dato (**empalme de movimiento**: lo publicado no se toca). Pide `FRESCO_MIN_EANS_PAR` EANs en
+  la semana. Si t' quedó fuera de la ventana arranca un tramo nuevo (`_seg`), como en el encadenado.
+- `_meses_nivel(semanas, cob, mes)`: los `FRESCO_NIVEL_MESES` (3) últimos meses hasta `mes` (el de
+  `NIVEL_REFERENCIA_FRESCO`, 2026-08) con cobertura normal: `cob` es `_nsuc_is[tipo]` (sucursales con precio válido
+  por semana, del bloque 1b) y un mes cuenta si su promedio llega al `FRESCO_NIVEL_COB_MIN` (50%) de la mediana de
+  las 52 semanas con dato hasta `mes`. Todo medido hasta `mes`: la elección no cambia con las semanas nuevas.
+- `_nivelar(idx, seg, est, meses)`: el nivel de cada tramo es la mediana de estimador / índice en las semanas de
+  esos meses; si el tramo no llega, la última semana con estimador. `FRESCO_MES_NIVEL_TIPO` guarda los tipos cuyo
+  nivel sale de otros meses (en la v5.12 simulada: Durazno feb-abr, Roast beef may-jul) y el REPORTE los imprime.
+- Costo: 59 tipos × ~140 semanas × una ventana cada una, del orden de un minuto en Colab. Con
+  `FRESCO_EXPORTAR_METODOS` se calcula también el encadenado (`_encadenado_ean`) para la hoja `Frescos_metodos`.
+- Nada de esto invalida el caché (es CELDA 8). Tests: `notebooks/test_frescos_v513.py` (TPD = Jevons en panel
+  balanceado, recupera la inflación con rotación de EANs, una semana nueva no revisa la historia) y
+  `notebooks/test_encadenado_frescos.py tpd`. El TPD pide `FRESCO_MIN_EANS_PAR` (2) EANs en la semana: con uno solo el
+  efecto de semana queda determinado por un EAN suelto (Durazno fuera de temporada: un EAN a $13.400/kg lo hacía
+  saltar x3).
+
+### Cobertura mínima de empaquetados y arrastre (v5.13, CELDA 8 bloque 1b)
+`N_SUC_ITEM_SEMANA` = sucursales distintas con precio válido (`sval`) por empaquetado y semana. La celda es
+faltante si `n < min(MIN_SUC_ITEM_SEMANA, FRAC_SUC_ITEM_TIPICA × mediana de las últimas 26 semanas con dato)`.
+Se enmascara en `nac_wide` **y otra vez en `nac_ff` después del arrastre** (`nac_ff.mask(_flaco_is)`, igual que
+`_ratio_bad`). Enmascarar solo antes del `ffill` no alcanza: el arrastre rellena la celda con el precio de la
+semana anterior, el eslabón de la muestra apareada da 1,0 en plena inflación y al volver el ítem publica todo lo
+acumulado. En el panel v5.12 eso le sacaba 30 puntos a la Tecnológica entre ene y mar-24 (tres ítems con dato).
+
+## Patrón técnico del notebook 02 — motor `datos_econometria`
+Mismo enfoque de lectura conservando el día, pero **sin frescos** (solo empaquetados: EANs de las
+canastas de `Selección` + `PRODUCTOS_ECONOMETRIA`). Agrega por (sucursal, EAN, semana/mes) →
+mediana (`precio_med`) y media recortada (`precio_prom`) de los días; imputa faltantes con la
+referencia nacional del período; agrega a nacional (ponderado población) / provincia / cadena con
+`valor_mediana` y `valor_promedio`. Caché `econ_{hash}.parquet` por mes cerrado. Salida tidy/long.
+
+
+## Patrones técnicos de los mapas Folium (nb02 y nb05) — 2026-09-09
+
+### Los marcadores los dibuja el navegador, no Python
+Un `folium.CircleMarker` con popup y tooltip cuesta **~1,6 KB de HTML** entre el `L.circleMarker`,
+su `L.popup`, el `div` del placeholder y el `bindTooltip`. Escribir un marcador por
+canasta/producto × sucursal hacía mapas de decenas de MB (48 MB con 19 productos) para mostrar
+~2.000 puntos por vez. Ahora el HTML lleva **sólo el JSON de sucursales** (metadata + `la`/`lo` +
+el valor de cada canasta/producto) y el JS crea los círculos al elegir el ítem:
+
+- el color se interpola en JS sobre la misma rampa de 7 colores, con el `min`/`max` (percentiles
+  5-95) de cada ítem, que viaja en `_cfg_json`;
+- una sola `L.layerGroup` que se redibuja, en vez de un `FeatureGroup` por ítem;
+- los filtros de cadena/provincia **recortan la lista antes de dibujar** (no esconden nodos del DOM);
+- el popup se arma con `bindPopup(function(){...})`, que Leaflet llama recién al abrirlo.
+
+Resultado: ~0,6 MB para 19 productos × 2.000 sucursales; ~0,8 MB para 6 canastas × 2.300.
+
+### El mapa base se elige solo (`TILES_MAPA`)
+`TILES_MAPA` (CELDA 1) acepta `'auto'` (default), el nombre de un proveedor o una lista con el orden
+a probar. El HTML embarca la lista y el JS agrega el primero; si en **9 segundos** no entró ningún
+mosaico —o si fallan 4 seguidos— lo saca y prueba el siguiente. Si no responde ninguno, muestra un
+aviso aclarando que los datos están bien y lo que falta es el fondo.
+
+| Orden | Proveedor | Sin API key | Nota |
+|---|---|---|---|
+| 1 | `esri` — Esri World Light Gray Base + capa de nombres/límites | sí | Gris, parecido al viejo Positron. `maxNativeZoom` 16 |
+| 2 | `osm` — OpenStreetMap | sí | **No responde desde la red de INECO** (timeout) |
+| 3 | `topo` — OpenTopoMap | sí | `maxNativeZoom` 17 |
+| 4 | `carto` — CartoDB Positron | **no** | Sin cuenta estampa *"API key required"*; como eso viaja en un HTTP 200, el fallback no lo descartaría solo → va último a propósito |
+
+Medición de referencia desde la red de INECO (2026-09-09): OSM timeout, Esri 0,3 s, OpenTopoMap
+1,2 s, CartoDB 0,2 s.
+
+### La página se comparte por link, así que tiene título y layout de teléfono
+El HTML lleva `<title>`, `meta description`, Open Graph y un favicon SVG embebido (sin pedidos
+externos), porque folium no escribe nada de eso y la pestaña mostraba la URL cruda. Por debajo de
+**700 px** una media query pone los paneles de lado a lado con 6 px de margen, **mueve la leyenda
+dentro del panel de filtros** y arranca ese panel plegado (sólo la barra *🔍 Filtros*, se abre
+tocándola): con los anchos de escritorio —340/280/260 px— los paneles se salían de la pantalla y se
+tapaban entre sí. Además hay un cartel *Cargando el mapa* que se saca cuando aparece el primer
+marcador, porque dibujar ~2.000 círculos deja la pantalla vacía unos segundos.
+
+Todo eso vive en `_JS_UI`, un bloque **independiente del JS del mapa**: no depende de él y por eso
+se puede inyectar en un HTML ya generado (fue lo que se hizo con el mapa que ya estaba publicado en
+GitHub Pages, sin volver a correr Colab).
+
+### Se sacan los CDN que folium engancha y el mapa no usa
+Antes de guardar se filtran del HTML las etiquetas de jQuery, Bootstrap (JS y CSS), Font Awesome,
+awesome-markers y el `bootstrap-glyphicons` de `netdna.bootstrapcdn.com`: seis pedidos externos que
+ninguno de estos mapas necesita. Con los popups armados en JS, jQuery dejó de usarse por completo.
+
+### Cuidado con los escapes al generar estas celdas
+El filtrado anterior se escribe con `splitlines()` + `chr(10).join(...)` **a propósito**: dentro de
+`cell_code("""...""")` Python consume las barras invertidas, y un `'\n'.join(...)` llega al
+notebook como un salto de línea real y rompe la celda (BUG-17/BUG-20, reincidente el 2026-09-09).
